@@ -1,0 +1,15 @@
+{
+  "provider": "Modal",
+  "currency": "USD",
+  "requested_cap_usd": 200,
+  "through_utc": "2026-12-05T13:00:00Z",
+  "source": "Modal resource-level hourly billing report, restricted to the four project applications. Partial unposted hours are excluded.",
+  "project_apps_usd": {
+    "residue-flash-experiment": 17.3131864,
+    "residue-flash-native": 5.82177764,
+    "residue-sequence-localizer": 0.09733321,
+    "residue-study-stage": 0.02390202
+  },
+  "posted_total_usd": 23.25619927,
+  "training_and_evaluation_usd": 23.15886606
+}

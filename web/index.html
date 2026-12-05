@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#172c23" />
+    <meta
+      name="description"
+      content="Explore real protein structures in three dimensions. Ask a question and see the amino acids that answer it."
+    />
+    <title>Residue — Protein explorer</title>
+    <link rel="icon" href="/residue.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="studio">
+      <header class="mast">
+        <div class="brand" aria-label="Residue">
+          <svg class="brandmark" viewBox="0 0 36 36" aria-hidden="true"><use href="#mark" /></svg
+          >Residue
+        </div>
+        <div class="collection-wrap">
+          <button
+            type="button"
+            class="pill"
+            id="collection-button"
+            aria-expanded="false"
+            aria-controls="collection"
+          >
+            <svg><use href="#collection-icon" /></svg>Proteins<svg class="chevron">
+              <use href="#chevron" />
+            </svg>
+          </button>
+          <div class="popup collection" id="collection" hidden>
+            <div class="pop-label">Protein collection</div>
+            <div id="protein-options"></div>
+          </div>
+        </div>
+      </header>
+      <div id="stage" class="stage">
+        <div class="pool"></div>
+        <canvas
+          id="molecule"
+          tabindex="0"
+          aria-label="Interactive three-dimensional protein. Drag to rotate, scroll to zoom, or use the arrow and plus or minus keys."
+        ></canvas>
+        <div id="site-marker" class="site-marker" aria-hidden="true" hidden>
+          <i></i><span></span>
+        </div>
+        <div id="distance-mark" class="distance-mark" aria-hidden="true" hidden>
+          <i></i><span></span>
+        </div>
+        <div id="model-loading" class="model-loading" role="status">Loading structure…</div>
+      </div>
+      <section class="specimen" aria-labelledby="protein-name">
+        <div class="identifier"><span class="status-dot"></span><span id="species"></span></div>
+        <h1 id="protein-name"></h1>
+        <p class="description" id="description"></p>
+        <p class="curiosity" id="curiosity"></p>
+        <div class="metrics" id="metrics"></div>
+        <a id="reading" class="reading-link" target="_blank" rel="noopener"
+          >Read on Wikipedia <svg aria-hidden="true"><use href="#external" /></svg
+        ></a>
+      </section>
+      <section id="feature" class="feature" hidden aria-labelledby="feature-label">
+        <div class="feature-line"></div>
+        <div class="micro" id="feature-state">In focus</div>
+        <h2 id="feature-label"></h2>
+        <div id="feature-spans" class="ranges"></div>
+        <p id="feature-description"></p>
+        <p id="coverage-note" class="coverage-note" hidden></p>
+        <div class="feature-foot">
+          <button type="button" id="view-sequence">
+            Sequence <svg><use href="#sequence-icon" /></svg></button
+          ><a id="feature-source" target="_blank" rel="noopener"
+            >Source <svg><use href="#external" /></svg></a
+          ><button type="button" id="reset">
+            Whole protein <svg><use href="#reset-icon" /></svg>
+          </button>
+        </div>
+      </section>
+      <aside class="view-hint" id="view-hint">
+        <svg><use href="#orbit" /></svg><span>Drag to rotate</span>
+      </aside>
+      <div class="conversation">
+        <div class="caption" id="caption" aria-live="polite" aria-atomic="true" hidden>
+          <span id="caption-role"></span><span id="caption-text"></span>
+        </div>
+        <div class="console">
+          <div class="mode-wrap">
+            <button
+              type="button"
+              class="mode-button"
+              id="mode-button"
+              aria-label="Voice mode"
+              aria-expanded="false"
+              aria-controls="modes"
+            >
+              <svg><use id="mode-icon" href="#spark" /></svg><span id="mode-name">Voice guide</span
+              ><svg class="chevron"><use href="#chevron" /></svg>
+            </button>
+            <div class="popup modes" id="modes" hidden>
+              <div class="pop-label">Voice mode</div>
+              <button data-mode="live">
+                <svg><use href="#spark" /></svg
+                ><span>GPT Live<small>Talk with a voice guide</small></span>
+              </button><button data-mode="transcribe">
+                <svg><use href="#wave" /></svg
+                ><span>Transcribe<small>Follow your words on screen</small></span></button>
+            </div>
+          </div>
+          <button type="button" id="microphone" class="voice-action" aria-label="Start microphone">
+            <span class="mic-disc"
+              ><svg aria-hidden="true"><use id="mic-icon" href="#mic" /></svg
+            ></span>
+            <span id="voice-label">Start a conversation</span>
+            <span class="voice-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+        </div>
+        <button id="session-log" class="session-log" type="button" hidden>Transcript</button>
+      </div>
+      <dialog id="evidence-dialog" class="sequence-dialog evidence-dialog" aria-labelledby="evidence-title">
+        <div class="sheet-head">
+          <h2 id="evidence-title">Residue evidence</h2>
+          <button id="close-evidence" class="close" type="button" aria-label="Close evidence">×</button>
+        </div>
+        <p id="evidence-summary"></p>
+        <div id="evidence-links" class="evidence-links"></div>
+      </dialog>
+      <dialog id="session-dialog" class="sequence-dialog" aria-labelledby="session-title">
+        <div class="sheet-head">
+          <h2 id="session-title">Session transcript</h2>
+          <button id="close-session" type="button" class="close" aria-label="Close transcript">
+            ×
+          </button>
+        </div>
+        <p class="session-note">
+          This browser saves the transcript and the places you visited. Voice services process your
+          speech during the session.
+        </p>
+        <div id="session-lines"></div>
+        <button class="clear-sessions" id="clear-sessions" type="button">Clear history</button>
+      </dialog>
+      <dialog id="sequence-dialog" class="sequence-dialog" aria-labelledby="sequence-title">
+        <div class="sheet-head">
+          <div>
+            <div class="micro" id="sequence-accession"></div>
+            <h2 id="sequence-title"></h2>
+          </div>
+          <button type="button" id="close-sequence" class="close" aria-label="Close sequence">
+            <svg><use href="#close-icon" /></svg>
+          </button>
+        </div>
+        <p id="sequence-summary"></p>
+        <label id="interval-picker" class="interval-picker" hidden
+          >Go to interval
+          <select id="sequence-interval"></select
+        ></label>
+        <div
+          class="sequence-scroll"
+          tabindex="0"
+          aria-label="Amino acid sequence with one-based residue positions"
+        >
+          <div id="sequence-rows"></div>
+        </div>
+        <div id="sequence-legend"></div>
+        <a id="sequence-reference" target="_blank" rel="noopener"
+          >UniProt record <svg><use href="#external" /></svg
+        ></a>
+      </dialog>
+    </main>
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon-defs">
+      <defs>
+        <symbol id="mark" viewBox="0 0 36 36">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 23c9-1 12-19 20-16 6 3-3 14-11 15-5 1-6-3-2-8" />
+            <path d="M7 28c8 2 15-10 21-12M6 18C12 18 13 8 18 7" />
+          </g>
+        </symbol>
+        <symbol id="collection-icon" viewBox="0 0 24 24">
+          <path d="m4 8 8-4 8 4-8 4zm0 4 8 4 8-4M4 16l8 4 8-4" />
+        </symbol>
+        <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="target" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="6.8" />
+          <path d="M12 2v5m0 10v5M2 12h5m10 0h5" />
+        </symbol>
+        <symbol id="orbit" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5.5" />
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-27 12 12)" />
+        </symbol>
+        <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11" /></symbol>
+        <symbol id="reset-icon" viewBox="0 0 24 24">
+          <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+        </symbol>
+        <symbol id="mic" viewBox="0 0 24 24">
+          <rect x="9" y="3" width="6" height="12" rx="3" />
+          <path d="M5.6 10.8v1a6.4 6.4 0 0 0 12.8 0v-1M12 18.3v3M9 21.3h6" />
+        </symbol>
+        <symbol id="wave" viewBox="0 0 24 24">
+          <path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4" />
+        </symbol>
+        <symbol id="spark" viewBox="0 0 24 24">
+          <path d="m12 2 2.9 7.1L22 12l-7.1 2.9L12 22l-2.9-7.1L2 12l7.1-2.9z" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+        <symbol id="stop" viewBox="0 0 24 24">
+          <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="sequence-icon" viewBox="0 0 24 24"><path d="M3 7h18M3 12h12M3 17h17" /></symbol>
+        <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+      </defs>
+    </svg>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "adapter_bytes": 9610704,
+  "config": {
+    "attention": true,
+    "balanced_loss": true,
+    "depth": 4,
+    "halo": 64,
+    "rank": 24,
+    "window": 1024
+  },
+  "format": 1,
+  "prompt_version": 1,
+  "repo": "Cloudflare/clairic-flash",
+  "revision": "36ad68b999560f56b57ef16a22180f8cb83c6d77",
+  "sha256": "2d8db289849919836ff9ea1a7fa7d8d3840634da839c5f31376f03b40ae5457e",
+  "step": 2208,
+  "trainable_parameters": 2402304
+}

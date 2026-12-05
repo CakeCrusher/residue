@@ -1,0 +1,6 @@
+# Linux GPU, Python 3.11+. Install the CUDA-enabled PyTorch wheel on the GPU image.
+torch==2.13.0
+transformers==5.10.2
+accelerate>=1.13.0,<2
+huggingface_hub>=1.18.0,<2
+safetensors>=0.8.0,<1

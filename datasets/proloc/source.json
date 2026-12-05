@@ -1,0 +1,61 @@
+{
+  "dataset": "ProLoc processed benchmark",
+  "creators": [
+    "Peishuo Liu",
+    "Jiaxin Fan",
+    "Mianzhi Pan",
+    "Jianbing Zhang"
+  ],
+  "release": "Zenodo v2, 2026-06-18",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_record": "https://zenodo.org/records/20740242",
+  "paper": "https://www.biorxiv.org/content/10.64898/2026.06.24.733131v2.full",
+  "upstream_archive": {
+    "name": "proloc_benchmark_zenodo_20260618.tar.gz",
+    "md5": "0be238efaab025450f4a1ab85437781a",
+    "bytes": 187647279
+  },
+  "contents": "Three original compressed JSONL data splits copied byte-for-byte from data/final_explicit_raw in the release. The release also distributes evaluation controls and reports.",
+  "fields": {
+    "protein_id": "Protein accession",
+    "full_sequence": "Full amino acid sequence supplied to the benchmark",
+    "function_text": "Short InterPro feature description used as the query",
+    "start": "First residue of the matched span, counting from 1",
+    "end": "Last residue of the matched span, inclusive",
+    "kind": "domain or site",
+    "interpro_id": "InterPro feature identifier",
+    "cluster_id": "Sequence cluster assigned by the benchmark authors"
+  },
+  "coordinate_example": {
+    "python_slice": "full_sequence[start - 1:end]",
+    "native_span_check": "https://www.ebi.ac.uk/interpro/api/entry/interpro/IPR020878/protein/uniprot/A0A023D5D1/?format=json"
+  },
+  "evidence": "Each positive label records an InterPro annotation. Repeated features can have additional instances beyond those retained in the benchmark.",
+  "protein_split": "The authors used MMseqs2 clusters at 50% sequence identity. The cluster_id values in these three files are disjoint.",
+  "total_records": 407986,
+  "distinct_protein_ids": 307357,
+  "files": [
+    {
+      "path": "train.jsonl.gz",
+      "records": 353555,
+      "domain_records": 256727,
+      "site_records": 96828,
+      "sha256": "f9064e76edf263cb92aeab7d61c9a92bba059d44ba164d7d8d291be3a36902e3"
+    },
+    {
+      "path": "valid_5k.jsonl.gz",
+      "records": 4999,
+      "domain_records": 3717,
+      "site_records": 1282,
+      "sha256": "0e18ae10d75b4337107336cbce260585cf1138df67d259b448e278bcba286ded"
+    },
+    {
+      "path": "test.jsonl.gz",
+      "records": 49432,
+      "domain_records": 36547,
+      "site_records": 12885,
+      "sha256": "1938d6787b3728433408f44155f19361a82fc548d82f9050fd6c11b1973e0d61"
+    }
+  ]
+}

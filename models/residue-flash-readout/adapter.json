@@ -1,0 +1,34 @@
+{
+  "adapter_bytes": 8518308,
+  "config": {
+    "architecture": "flash-bidirectional-endpoints-v1",
+    "blocks": 5,
+    "decoder": {
+      "coverage_threshold": -0.7,
+      "edge_weight": 0.7,
+      "open_cost": 0.75,
+      "point_threshold": -1.75
+    },
+    "dropout": 0.12,
+    "features": {
+      "directions": 2,
+      "halo": 64,
+      "hidden": 4096,
+      "repo": "Cloudflare/clairic-flash",
+      "revision": "36ad68b999560f56b57ef16a22180f8cb83c6d77",
+      "version": 1,
+      "window": 1024
+    },
+    "iteration_sha256": "08058636e0f3d91dfcc4233feee25fcca0529aa78295fdcf9305d45c51c574d0",
+    "study_snapshot": "57a28564d2d1fccb3c5d1e47b3c500dcf6daa239cb5ddfc985bd3f7d6ff7f788",
+    "train_sha256": "e2285ded5b3e9f37e2889be16626bc28c71c9cc0a2d1a713750ea4bfa90131ce",
+    "width": 128
+  },
+  "format": 1,
+  "prompt_version": 1,
+  "repo": "Cloudflare/clairic-flash",
+  "revision": "36ad68b999560f56b57ef16a22180f8cb83c6d77",
+  "sha256": "3ce89bad1bdac205b62a6decdcd9643b34288df5b45cdd739d53d0ce5ec52f54",
+  "step": 7063,
+  "trainable_parameters": 2128009
+}

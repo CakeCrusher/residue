@@ -1,0 +1,95 @@
+{
+  "batch_rows": 24,
+  "batch_tokens": 8192,
+  "decoder_grid": [
+    {
+      "coverage_threshold": 0.0,
+      "edge_weight": 0.7,
+      "open_cost": 1.25,
+      "point_threshold": -1.0
+    },
+    {
+      "coverage_threshold": -0.7,
+      "edge_weight": 0.7,
+      "open_cost": 0.75,
+      "point_threshold": -1.75
+    },
+    {
+      "coverage_threshold": 0.7,
+      "edge_weight": 0.7,
+      "open_cost": 2.0,
+      "point_threshold": -0.25
+    },
+    {
+      "coverage_threshold": 0.0,
+      "edge_weight": 0.7,
+      "open_cost": 2.25,
+      "point_threshold": -0.5
+    }
+  ],
+  "epochs": 24,
+  "format": 1,
+  "iteration": {
+    "seed": 17,
+    "selected_rows": 778,
+    "sha256_uncompressed": "08058636e0f3d91dfcc4233feee25fcca0529aa78295fdcf9305d45c51c574d0",
+    "split": "test",
+    "total_by_source": {
+      "PDBe": 2,
+      "ProLoc": 10,
+      "Swiss-Prot": 766
+    },
+    "total_rows": 778
+  },
+  "loss_version": 1,
+  "lr": 0.0008,
+  "rank_weight": 0.35,
+  "readout": {
+    "architecture": "flash-bidirectional-endpoints-v1",
+    "blocks": 5,
+    "decoder": {
+      "coverage_threshold": 0.0,
+      "edge_weight": 0.7,
+      "open_cost": 1.25,
+      "point_threshold": -1.0
+    },
+    "dropout": 0.12,
+    "features": {
+      "directions": 2,
+      "halo": 64,
+      "hidden": 4096,
+      "repo": "Cloudflare/clairic-flash",
+      "revision": "36ad68b999560f56b57ef16a22180f8cb83c6d77",
+      "version": 1,
+      "window": 1024
+    },
+    "iteration_sha256": "08058636e0f3d91dfcc4233feee25fcca0529aa78295fdcf9305d45c51c574d0",
+    "structured": true,
+    "study_snapshot": "57a28564d2d1fccb3c5d1e47b3c500dcf6daa239cb5ddfc985bd3f7d6ff7f788",
+    "train_sha256": "e2285ded5b3e9f37e2889be16626bc28c71c9cc0a2d1a713750ea4bfa90131ce",
+    "width": 128
+  },
+  "repo": "Cloudflare/clairic-flash",
+  "revision": "36ad68b999560f56b57ef16a22180f8cb83c6d77",
+  "seed": 17,
+  "selection": "0.55 macro F1 + 0.20 exact + 0.15 singleton exact + 0.10 disjoint F1",
+  "software": {
+    "numpy": "2.5.5",
+    "safetensors": "0.8.0",
+    "torch": "2.13.0"
+  },
+  "train": {
+    "seed": 17,
+    "selected_rows": 8832,
+    "sha256_uncompressed": "e2285ded5b3e9f37e2889be16626bc28c71c9cc0a2d1a713750ea4bfa90131ce",
+    "split": "train",
+    "total_by_source": {
+      "M-CSA": 2,
+      "MaveDB": 4,
+      "ProLoc": 36,
+      "Swiss-Prot": 8790
+    },
+    "total_rows": 8832
+  },
+  "weight_decay": 0.02
+}

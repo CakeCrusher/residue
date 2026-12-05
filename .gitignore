@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.work/
+node_modules/
+dist/
+.wrangler/
+__pycache__/
+*.pyc
+.venv/
+*.log

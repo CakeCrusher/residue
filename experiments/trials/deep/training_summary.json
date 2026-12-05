@@ -1,0 +1,42 @@
+{
+  "average_loss": 0.5330193846785483,
+  "checkpoint": "/study/runs/deep-lora-r24/step-00002208",
+  "data": {
+    "seed": 17,
+    "selected_rows": 8832,
+    "sha256_uncompressed": "e2285ded5b3e9f37e2889be16626bc28c71c9cc0a2d1a713750ea4bfa90131ce",
+    "split": "train",
+    "total_by_source": {
+      "M-CSA": 2,
+      "MaveDB": 4,
+      "ProLoc": 36,
+      "Swiss-Prot": 8790
+    },
+    "total_rows": 8832
+  },
+  "empty_gold_rows": 0,
+  "input_residues": 2846302,
+  "lora_b_norms": {
+    "attention_0_o_proj.b": 2.209390878677368,
+    "attention_0_q_proj.b": 3.8144450187683105,
+    "attention_0_v_proj.b": 1.0181567668914795,
+    "last_mlp.b": 2.0779309272766113,
+    "mlp_1.b": 2.158353090286255,
+    "mlp_2.b": 1.996191382408142,
+    "mlp_3.b": 2.4307451248168945,
+    "tag_key.b": 0.4044933617115021,
+    "tag_query.b": 0.7956408262252808
+  },
+  "loss_sum": 4707.627205480938,
+  "multiple_span_rows": 4514,
+  "planned_rows": 8832,
+  "rows_by_source": {
+    "M-CSA": 2,
+    "MaveDB": 4,
+    "ProLoc": 36,
+    "Swiss-Prot": 8790
+  },
+  "rows_seen": 8832,
+  "step": 2208,
+  "trainable_parameters": 2402304
+}

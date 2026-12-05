@@ -1,0 +1,60 @@
+{
+  "locked_at_utc": "2026-12-05T11:46:03.309559+00:00",
+  "release": "36ad68b999560f56b57ef16a22180f8cb83c6d77",
+  "primary": {
+    "kind": "refined",
+    "trial": "refine-w128-s17",
+    "epoch": 9,
+    "checkpoint": "step-00007063",
+    "sha256": "3ce89bad1bdac205b62a6decdcd9643b34288df5b45cdd739d53d0ce5ec52f54"
+  },
+  "secondary": {
+    "kind": "direct_lora",
+    "trial": "deep-lora-r24",
+    "checkpoint": "step-00002208",
+    "sha256": "2d8db289849919836ff9ea1a7fa7d8d3840634da839c5f31376f03b40ae5457e"
+  },
+  "selection_basis": "Development split only. A fixed composite selected each readout epoch. The primary has the highest development macro residue F1 of the four completed adaptations. Compare the direct LoRA separately. Validation and audit outcomes were unavailable to the model selection process.",
+  "development": {
+    "native": {
+      "rows": 778,
+      "residue_f1": 0.0651654557213309,
+      "residue_iou": 0.056054964030497326,
+      "exact_match": 0.0,
+      "micro_residue_f1": 0.5162942934395901,
+      "predicted_empty_rows": 687
+    },
+    "plain": {
+      "rows": 778,
+      "residue_f1": 0.10169641489186201,
+      "residue_iou": 0.08478118455959634,
+      "exact_match": 0.005141388174807198,
+      "micro_residue_f1": 0.1885240344414563,
+      "predicted_empty_rows": 538
+    },
+    "deep": {
+      "rows": 778,
+      "residue_f1": 0.13254491387824263,
+      "residue_iou": 0.10216084961430583,
+      "exact_match": 0.007712082262210797,
+      "micro_residue_f1": 0.11289220117743037,
+      "predicted_empty_rows": 251
+    },
+    "readout": {
+      "rows": 778,
+      "residue_f1": 0.337221954566258,
+      "residue_iou": 0.2816044596878008,
+      "exact_match": 0.06812339331619537,
+      "micro_residue_f1": 0.7030035782701414,
+      "predicted_empty_rows": 204
+    },
+    "structured": {
+      "rows": 778,
+      "residue_f1": 0.3184064887160452,
+      "residue_iou": 0.2693534480568207,
+      "exact_match": 0.06812339331619537,
+      "micro_residue_f1": 0.7332032266458496,
+      "predicted_empty_rows": 268
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "residue-protein-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:release": "npm run build && python3 ../compute/package_study.py",
+    "worker:dev": "wrangler dev",
+    "deploy": "npm run build:release && wrangler deploy --keep-vars"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.2.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  }
+}

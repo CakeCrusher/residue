@@ -1,0 +1,2 @@
+# Full evaluation includes Cloudflare's unmodified public systemone runtime.
+-r https://huggingface.co/Cloudflare/clairic-flash/resolve/36ad68b999560f56b57ef16a22180f8cb83c6d77/requirements.txt

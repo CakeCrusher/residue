@@ -1,0 +1,339 @@
+{
+  "train": {
+    "readout": {
+      "rows": 8832,
+      "proteins": 1340,
+      "groups": 165,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.8369798407196035,
+          "control": 0.11819204745797296
+        },
+        "residue_iou": {
+          "candidate": 0.783197947084337,
+          "control": 0.10403158201871773
+        },
+        "exact_match": {
+          "candidate": 0.5114356884057971,
+          "control": 0.00011322463768115942
+        }
+      },
+      "f1_delta": 0.7187877932616306,
+      "f1_delta_95pct_group_bootstrap": [
+        0.6810287507804792,
+        0.7513316615041357
+      ],
+      "f1_delta_equal_weight_per_group": 0.6212452658912326
+    },
+    "lora": {
+      "rows": 8832,
+      "proteins": 1340,
+      "groups": 165,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.24182024494050672,
+          "control": 0.11819204745797296
+        },
+        "residue_iou": {
+          "candidate": 0.19193130260494715,
+          "control": 0.10403158201871773
+        },
+        "exact_match": {
+          "candidate": 0.0276268115942029,
+          "control": 0.00011322463768115942
+        }
+      },
+      "f1_delta": 0.12362819748253377,
+      "f1_delta_95pct_group_bootstrap": [
+        0.08901000127471428,
+        0.15240795628553033
+      ],
+      "f1_delta_equal_weight_per_group": 0.09443403847058476
+    }
+  },
+  "test": {
+    "readout": {
+      "rows": 778,
+      "proteins": 99,
+      "groups": 20,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.337221954566258,
+          "control": 0.0651654557213309
+        },
+        "residue_iou": {
+          "candidate": 0.2816044596878008,
+          "control": 0.056054964030497326
+        },
+        "exact_match": {
+          "candidate": 0.06812339331619537,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.27205649884492705,
+      "f1_delta_95pct_group_bootstrap": [
+        0.19994808744189754,
+        0.386543756344235
+      ],
+      "f1_delta_equal_weight_per_group": 0.3325780667978819
+    },
+    "lora": {
+      "rows": 778,
+      "proteins": 99,
+      "groups": 20,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.13254491387824263,
+          "control": 0.0651654557213309
+        },
+        "residue_iou": {
+          "candidate": 0.10216084961430583,
+          "control": 0.056054964030497326
+        },
+        "exact_match": {
+          "candidate": 0.007712082262210797,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.06737945815691174,
+      "f1_delta_95pct_group_bootstrap": [
+        0.03230795049616202,
+        0.10015988833373757
+      ],
+      "f1_delta_equal_weight_per_group": 0.09318286641052423
+    }
+  },
+  "validation": {
+    "readout": {
+      "rows": 848,
+      "proteins": 134,
+      "groups": 15,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.5218698764708765,
+          "control": 0.08742062096047765
+        },
+        "residue_iou": {
+          "candidate": 0.45651253535393527,
+          "control": 0.07655386162504735
+        },
+        "exact_match": {
+          "candidate": 0.08018867924528301,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.4344492555103988,
+      "f1_delta_95pct_group_bootstrap": [
+        0.24653029550853414,
+        0.5769479794415732
+      ],
+      "f1_delta_equal_weight_per_group": 0.43196809001621
+    },
+    "lora": {
+      "rows": 848,
+      "proteins": 134,
+      "groups": 15,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.22700377352975504,
+          "control": 0.08742062096047765
+        },
+        "residue_iou": {
+          "candidate": 0.18461917101190112,
+          "control": 0.07655386162504735
+        },
+        "exact_match": {
+          "candidate": 0.0330188679245283,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.1395831525692774,
+      "f1_delta_95pct_group_bootstrap": [
+        0.041012342533048404,
+        0.21368731575505087
+      ],
+      "f1_delta_equal_weight_per_group": 0.10020023321319278
+    }
+  },
+  "audit": {
+    "readout": {
+      "rows": 564,
+      "proteins": 66,
+      "groups": 11,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.4871892897732886,
+          "control": 0.16553308294164573
+        },
+        "residue_iou": {
+          "candidate": 0.4289265801409845,
+          "control": 0.1459942470658397
+        },
+        "exact_match": {
+          "candidate": 0.0726950354609929,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.32165620683164287,
+      "f1_delta_95pct_group_bootstrap": [
+        0.23407798666483243,
+        0.4531700821277858
+      ],
+      "f1_delta_equal_weight_per_group": 0.41175896512409
+    },
+    "lora": {
+      "rows": 564,
+      "proteins": 66,
+      "groups": 11,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.2172178848897903,
+          "control": 0.16553308294164573
+        },
+        "residue_iou": {
+          "candidate": 0.17990519851035658,
+          "control": 0.1459942470658397
+        },
+        "exact_match": {
+          "candidate": 0.01950354609929078,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.05168480194814456,
+      "f1_delta_95pct_group_bootstrap": [
+        0.028245816465403726,
+        0.11532760179833423
+      ],
+      "f1_delta_equal_weight_per_group": 0.06691223315004827
+    }
+  },
+  "learner": {
+    "readout": {
+      "rows": 96,
+      "proteins": 62,
+      "groups": 18,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.2631250938889233,
+          "control": 0.11734921127628749
+        },
+        "residue_iou": {
+          "candidate": 0.21853030374308224,
+          "control": 0.0880860159350973
+        },
+        "exact_match": {
+          "candidate": 0.052083333333333336,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.1457758826126358,
+      "f1_delta_95pct_group_bootstrap": [
+        0.07425919544971601,
+        0.23365432721687915
+      ],
+      "f1_delta_equal_weight_per_group": 0.17388875550363952
+    },
+    "lora": {
+      "rows": 96,
+      "proteins": 62,
+      "groups": 18,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.13765663799393796,
+          "control": 0.11734921127628749
+        },
+        "residue_iou": {
+          "candidate": 0.10807974576260226,
+          "control": 0.0880860159350973
+        },
+        "exact_match": {
+          "candidate": 0.010416666666666666,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.020307426717650474,
+      "f1_delta_95pct_group_bootstrap": [
+        -0.05470270717160893,
+        0.09664824109920271
+      ],
+      "f1_delta_equal_weight_per_group": 0.020941474081348842
+    }
+  },
+  "learner_vs_original": {
+    "readout_adapted": {
+      "rows": 96,
+      "proteins": 62,
+      "groups": 18,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.2631250938889232,
+          "control": 0.37441774999726696
+        },
+        "residue_iou": {
+          "candidate": 0.21853030374308222,
+          "control": 0.3154326094631333
+        },
+        "exact_match": {
+          "candidate": 0.052083333333333336,
+          "control": 0.09375
+        }
+      },
+      "f1_delta": -0.11129265610834378,
+      "f1_delta_95pct_group_bootstrap": [
+        -0.1884414652441755,
+        -0.04021279974294131
+      ],
+      "f1_delta_equal_weight_per_group": -0.08913548289417048
+    },
+    "deep_adapted": {
+      "rows": 96,
+      "proteins": 62,
+      "groups": 18,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.13765663799393793,
+          "control": 0.1750647603778034
+        },
+        "residue_iou": {
+          "candidate": 0.10807974576260228,
+          "control": 0.14653220363966665
+        },
+        "exact_match": {
+          "candidate": 0.010416666666666666,
+          "control": 0.041666666666666664
+        }
+      },
+      "f1_delta": -0.03740812238386548,
+      "f1_delta_95pct_group_bootstrap": [
+        -0.08281632804693408,
+        0.002589294189507954
+      ],
+      "f1_delta_equal_weight_per_group": -0.03201723259311718
+    },
+    "deep_native": {
+      "rows": 96,
+      "proteins": 62,
+      "groups": 18,
+      "means": {
+        "residue_f1": {
+          "candidate": 0.11734921127628746,
+          "control": 0.050091181652242404
+        },
+        "residue_iou": {
+          "candidate": 0.08808601593509731,
+          "control": 0.04278221853282879
+        },
+        "exact_match": {
+          "candidate": 0.0,
+          "control": 0.0
+        }
+      },
+      "f1_delta": 0.06725802962404506,
+      "f1_delta_95pct_group_bootstrap": [
+        0.01266956793311755,
+        0.13705765213560406
+      ],
+      "f1_delta_equal_weight_per_group": 0.11592568706760736
+    }
+  }
+}

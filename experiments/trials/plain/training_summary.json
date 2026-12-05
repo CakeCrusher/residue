@@ -1,0 +1,34 @@
+{
+  "average_loss": 0.5039893730016377,
+  "checkpoint": "/study/runs/flash-full-r16/step-00002200",
+  "data": {
+    "seed": 17,
+    "selected_rows": 8800,
+    "sha256_uncompressed": "5e53e83f4531dd78b041474b419468d8035a012822d942e17710ba8fc464175f",
+    "split": "train",
+    "total_by_source": {
+      "M-CSA": 2,
+      "MaveDB": 4,
+      "ProLoc": 36,
+      "Swiss-Prot": 8758
+    },
+    "total_rows": 8800
+  },
+  "input_residues": 2836500,
+  "lora_b_norms": {
+    "last_mlp.b": 2.1313235759735107,
+    "tag_key.b": 0.6975399255752563,
+    "tag_query.b": 1.1984047889709473
+  },
+  "loss_sum": 4435.106482414412,
+  "planned_rows": 8800,
+  "rows_by_source": {
+    "M-CSA": 2,
+    "MaveDB": 4,
+    "ProLoc": 36,
+    "Swiss-Prot": 8758
+  },
+  "rows_seen": 8800,
+  "step": 2200,
+  "trainable_parameters": 405504
+}

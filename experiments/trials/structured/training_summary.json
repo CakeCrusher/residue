@@ -1,0 +1,54 @@
+{
+  "best": {
+    "checkpoint": "step-00006462",
+    "epoch": 14,
+    "selection_score": 0.2257587116786685
+  },
+  "cache_bytes_loaded": 6944890880,
+  "epochs_done": 24,
+  "iteration": {
+    "seed": 17,
+    "selected_rows": 778,
+    "sha256_uncompressed": "08058636e0f3d91dfcc4233feee25fcca0529aa78295fdcf9305d45c51c574d0",
+    "split": "test",
+    "total_by_source": {
+      "PDBe": 2,
+      "ProLoc": 10,
+      "Swiss-Prot": 766
+    },
+    "total_rows": 778
+  },
+  "latest": "step-00011074",
+  "peak_gpu_allocated_bytes": 7450790912,
+  "planned_epochs": 24,
+  "rows_seen": 211968,
+  "step": 11074,
+  "train": {
+    "seed": 17,
+    "selected_rows": 8832,
+    "sha256_uncompressed": "e2285ded5b3e9f37e2889be16626bc28c71c9cc0a2d1a713750ea4bfa90131ce",
+    "split": "train",
+    "total_by_source": {
+      "M-CSA": 2,
+      "MaveDB": 4,
+      "ProLoc": 36,
+      "Swiss-Prot": 8790
+    },
+    "total_rows": 8832
+  },
+  "trainable_backbone_parameters": 0,
+  "trainable_by_module": {
+    "attend": 129,
+    "blocks": 416640,
+    "condition": 33024,
+    "final": 256,
+    "global_output": 49925,
+    "letters": 3456,
+    "position": 17536,
+    "question": 541312,
+    "residue": 1048576,
+    "stem": 256,
+    "token": 17028
+  },
+  "trainable_parameters": 2128138
+}

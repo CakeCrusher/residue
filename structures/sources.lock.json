@@ -1,0 +1,66 @@
+{
+  "1GFL.pdb": {
+    "url": "https://files.rcsb.org/download/1GFL.pdb",
+    "sha256": "60eb370ad1a2c7c63382399d8655e0448fc29acc2a436e1a6112a5d599390d6f"
+  },
+  "1GFL.sifts.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/1gfl",
+    "sha256": "484cee5e3aa89a5198665a3d270d6cca3d2d74a80c2a53d6d93453f776f2997c"
+  },
+  "1GFL.residues.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/pdb/entry/residue_listing/1gfl",
+    "sha256": "8860454dce85acffbd290a46cac42e38159ff72b1bef1fb22db1df492f25d369"
+  },
+  "P42212.json": {
+    "url": "https://rest.uniprot.org/uniprotkb/P42212.json",
+    "sha256": "bad091bb0e7eee638b73c88238d5c7ce6f469a126d5074915115e811d2f21039"
+  },
+  "2CBA.pdb": {
+    "url": "https://files.rcsb.org/download/2CBA.pdb",
+    "sha256": "7862c050b41ed8a867555699c6a0266c7997c06f7552593febf2af9c92c6e5a8"
+  },
+  "2CBA.sifts.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/2cba",
+    "sha256": "d56d01fcafd328e765c31c7929b62df31d141a82ff07fff8454b0b561f34017b"
+  },
+  "2CBA.residues.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/pdb/entry/residue_listing/2cba",
+    "sha256": "1a43d5b031e6b42c22240750d1110e7b5fdfd4fccc10bc4d5d5cd31010b2ba27"
+  },
+  "P00918.json": {
+    "url": "https://rest.uniprot.org/uniprotkb/P00918.json",
+    "sha256": "3dfc854eb44fa32d5e10a95be57a57eaec3d5367c40fdedb0cf1deb35e5475fd"
+  },
+  "1MSO.pdb": {
+    "url": "https://files.rcsb.org/download/1MSO.pdb",
+    "sha256": "a5314bb7eff2b1ec85465eb049fab61b0314849c561049d5972c182c679064a9"
+  },
+  "1MSO.sifts.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/1mso",
+    "sha256": "a9ebb166878e80bad3bf70bfa8bcdccf6b4608a4719c39ee51357055729d041d"
+  },
+  "1MSO.residues.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/pdb/entry/residue_listing/1mso",
+    "sha256": "0a059451d5a36b6a1ef88c319a8fca6b02d95edd009a845948972eebbe61182f"
+  },
+  "P01308.json": {
+    "url": "https://rest.uniprot.org/uniprotkb/P01308.json",
+    "sha256": "36a8cacfdfbf07bc2b90cfd8b12b027f15bb8ae3c0af40fc2bfe51b2232c3c22"
+  },
+  "1CLL.pdb": {
+    "url": "https://files.rcsb.org/download/1CLL.pdb",
+    "sha256": "54c094c7c337d7b5829bb9d865cd0042f9e5557478d1528f76c1e7b691f8ce37"
+  },
+  "1CLL.sifts.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/1cll",
+    "sha256": "fd82713ff8ec77ae7c5e81bc28c65b8434f14b1011b0bf9f8375883227871b6e"
+  },
+  "1CLL.residues.json": {
+    "url": "https://www.ebi.ac.uk/pdbe/api/pdb/entry/residue_listing/1cll",
+    "sha256": "e6e6e423ce940b6c6d8514c18bba9a01ce027d45cdff49861ce25b502f2ac5bd"
+  },
+  "P0DP23.json": {
+    "url": "https://rest.uniprot.org/uniprotkb/P0DP23.json",
+    "sha256": "9f1ba66f9a02b75a908a4dec835478345a45ed8cc74ac41ead92f6839dbf0054"
+  }
+}

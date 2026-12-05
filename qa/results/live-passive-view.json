@@ -1,0 +1,20 @@
+{
+  "workerVersion": "20df3cf6-ab9a-443d-879c-3993bffae5e6",
+  "method": "Production GPT Live WebRTC connection using the released client voice code, a silent generated audio track, then a synthesized spoken question. A focus event was supplied to the voice client from a previously recorded fine-tuned model output. No physical microphone, audio playback or new molecular renderer.",
+  "expected": [
+    {
+      "end": 35,
+      "start": 24
+    }
+  ],
+  "http": 200,
+  "opening": "This is green fluorescent protein. It absorbs light and gives some of that energy back as green light. I'm listening.",
+  "silentIntervalMs": 6503,
+  "guideDuringInterval": "",
+  "spokenQuestion": "What are the first and last residue numbers in the current highlight",
+  "spokenAnswer": "Twenty-four and thirty-five.",
+  "acknowledgedEvents": [
+    "session.commentary.appended",
+    "session.thinking.appended"
+  ]
+}
