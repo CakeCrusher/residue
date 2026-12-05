@@ -138,8 +138,6 @@ export function liveVoice({
     ready = false,
     shutdown,
     watchdog,
-    idle,
-    maximum,
     delegation;
   const cancel = new AbortController();
   const seenDelegations = new Set();
@@ -171,8 +169,6 @@ export function liveVoice({
   function clean() {
     clearTimeout(shutdown);
     clearTimeout(watchdog);
-    clearTimeout(idle);
-    clearTimeout(maximum);
     if (peer) {
       peer.onconnectionstatechange = null;
       peer.ontrack = null;
@@ -207,13 +203,6 @@ export function liveVoice({
       onError(msg);
     }
   }
-  function quietTimer() {
-    clearTimeout(idle);
-    idle = setTimeout(() => {
-      stop();
-      onStop('Voice paused after a quiet minute.');
-    }, 65000);
-  }
   function event(e) {
     if (e.type === 'session.closed') {
       const unexpected = !stopped;
@@ -231,11 +220,6 @@ export function liveVoice({
         delegation_id: null,
       });
       onState('listening');
-      quietTimer();
-      maximum = setTimeout(() => {
-        stop();
-        onStop('This voice session has ended. Start another whenever you like.');
-      }, 6 * 60000);
     }
     const role =
       e.type === 'session.input_transcript.delta'
@@ -249,7 +233,6 @@ export function liveVoice({
         lastVisitor = ((now - visitorAt < 3600 ? lastVisitor : '') + e.delta).slice(-600);
         visitorAt = now;
       }
-      quietTimer();
       onLine(role, e.delta, {
         append: true,
         start: e.start_ms,

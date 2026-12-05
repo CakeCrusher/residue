@@ -12,41 +12,9 @@ const json = (data, status = 200) =>
       'X-Content-Type-Options': 'nosniff',
     },
   });
-const quotas = { observe: 4000, live: 18, prepare: 24, transcribe: 2500, localize: 160, research: 200 };
-
-// A single per-day allowance also bounds anonymous use across Cloudflare locations.
+// Retained for the previously deployed Durable Object migration.
 export class DailyAllowance {
-  constructor(ctx, env) {
-    this.sql = ctx.storage.sql;
-    this.demoDay = env?.LIVE_DEMO_DAY;
-    this.sql.exec(
-      'CREATE TABLE IF NOT EXISTS usage (kind TEXT PRIMARY KEY, day TEXT, count INTEGER)',
-    );
-  }
-  async fetch(request) {
-    const kind = new URL(request.url).pathname.slice(1);
-    if (!(kind in quotas)) return new Response(null, { status: 404 });
-    const day = new Date().toISOString().slice(0, 10);
-    const limit = kind === 'live' && day === this.demoDay ? 30 : quotas[kind];
-    const rows = this.sql
-      .exec(
-        'INSERT INTO usage(kind,day,count) VALUES(?,?,1) ON CONFLICT(kind) DO UPDATE SET day=excluded.day, count=CASE WHEN usage.day=excluded.day THEN usage.count+1 ELSE 1 END WHERE usage.day<>excluded.day OR usage.count<? RETURNING count',
-        kind,
-        day,
-        limit,
-      )
-      .toArray();
-    return new Response(null, { status: rows.length ? 204 : 429 });
-  }
-}
-
-async function limitReason(request, env, kind) {
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'local-preview';
-  const limiter = kind === 'live' ? env.LIVE_RATE : kind === 'observe' ? env.TRANSCRIPT_RATE : env.OBSERVER_RATE;
-  if (limiter && !(await limiter.limit({ key: `${kind}:${ip}` })).success) return 'per_minute';
-  if (!env.ALLOWANCE) return null;
-  const stub = env.ALLOWANCE.get(env.ALLOWANCE.idFromName('public-demo'));
-  return (await stub.fetch(`https://quota/${kind}`)).ok ? null : 'daily';
+  fetch() { return new Response(null, { status: 204 }); }
 }
 
 async function readBody(request, limit) {
@@ -137,11 +105,6 @@ export default {
       if (!protein || request.headers.get('Content-Type')?.split(';')[0] !== 'audio/wav')
         return json({ error: 'Select a protein and use microphone audio.' }, 400);
       try {
-        if (await limitReason(request, env, kind))
-          return json(
-            { error: 'Dictation is busy. Please try the microphone again in a moment.' },
-            429,
-          );
         return await transcribeAudio(request, env, protein);
       } catch {
         return json({ error: 'The transcription service could not connect.' }, 503);
@@ -153,7 +116,6 @@ export default {
     if (!body || typeof body !== 'object' || !catalogById.has(body.protein_id))
       return json({ error: 'Select a protein and try again.' }, 400);
     if (kind === 'prepare') {
-      if (await limitReason(request, env, kind)) return json({accepted:false}, 429);
       try {
         await preparePrediction(env, body.protein_id);
         return json({accepted:true}, 202);
@@ -162,7 +124,6 @@ export default {
       }
     }
     if (kind === 'research') {
-      if (await limitReason(request, env, kind)) return json({ error: 'Source lookup is busy.' }, 429);
       try {
         return json(await researchSite(catalogById.get(body.protein_id), body.spans));
       } catch {
@@ -182,8 +143,6 @@ export default {
           { error: 'Use a catalog protein with its canonical sequence and a question.' },
           400,
         );
-      if (await limitReason(request, env, kind))
-        return json({ error: 'The localization allowance is in use.' }, 429);
       try {
         return json(
           await localize(
@@ -206,18 +165,6 @@ export default {
     if (kind === 'observe' && !moment)
       return json({ error: 'Add a question or a transcript.' }, 400);
     try {
-      const limit = await limitReason(request, env, kind);
-      if (limit)
-        return json(
-          {
-            limit,
-            error:
-              kind === 'live'
-                ? (limit === 'daily' ? 'Today’s live conversations are used. New sessions open at midnight UTC.' : 'Live connections are busy. Try again in a minute.')
-                : 'The transcript service is busy. Try speaking again in a moment.',
-          },
-          429,
-        );
       return kind === 'live' ? await voiceSession(body, env, ctx) : json(await observe(env, moment));
     } catch {
       return json({ error: 'The connection was interrupted. Please try again.' }, 503);

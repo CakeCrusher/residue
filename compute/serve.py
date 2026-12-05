@@ -6,10 +6,6 @@ app = modal.App('residue-sequence-localizer')
 volume = modal.Volume.from_name(VOLUME)
 usage = modal.Dict.from_name('residue-sequence-demo-allowance-v1', create_if_missing=True)
 secret = modal.Secret.from_name('residue-sequence-gateway-v1')
-# Reserve a bounded serving window for an active conversation. Follow-up
-# questions share it. Slots already consumed by the original gateway still count.
-LIFETIME_WINDOWS = 48
-WINDOW_SECONDS = 90
 CATALOG = ('P42212', 'P00918', 'P01308', 'P0DP23')
 MODEL_DIR = '/study/models/clairic-flash'
 SELECTION = '/study/serving/selected.json'
@@ -81,19 +77,6 @@ def gateway():
     credential = 'Bearer ' + os.environ['TUNED_SECRET']
     checkpoint_tag = os.environ['SERVING_VERSION']
 
-    async def reserve_window():
-        bucket = int(time.time()) // WINDOW_SECONDS
-        window = f'serving-window-{bucket}'
-        if await usage.get.aio(window):
-            return True
-        cursor = await usage.get.aio('cursor', 0)
-        for slot in range(cursor, LIFETIME_WINDOWS):
-            if await usage.put.aio(f'gpu-slot-{slot}', True, skip_if_exists=True):
-                await usage.put.aio('cursor', slot + 1)
-                await usage.put.aio(window, True)
-                return True
-        return False
-
     @service.post('/')
     async def predict(request: Request):
         if not hmac.compare_digest(request.headers.get('authorization','').encode(), credential.encode()):
@@ -111,8 +94,6 @@ def gateway():
                 pid = body['protein_id']
                 if pid not in canonical:
                     raise ValueError('Unknown protein')
-                if not await reserve_window():
-                    return JSONResponse({'error':'Sequence-model demo allowance reached'}, status_code=429)
                 if await usage.put.aio('prepare-' + str(int(time.time()) // 45), True, skip_if_exists=True):
                     await Predictor().prepare.spawn.aio(canonical[pid])
                 return {'preparing': True}
@@ -135,8 +116,6 @@ def gateway():
             strict = await usage.get.aio(strict_key)
             if strict and strict['spans']:
                 return {**strict, 'selection': 'standard'}
-        if not await reserve_window():
-            return JSONResponse({'error':'Sequence-model demo allowance reached'},status_code=429)
         result=await Predictor().predict.remote.aio(pid,sequence,question,visual)
         if result.get('model_version') != checkpoint_tag:
             return JSONResponse({'error':'The model version is changing'},status_code=503)

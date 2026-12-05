@@ -352,7 +352,7 @@ test('an abstention or provider failure on an ambiguous catalog question spends 
   }
 });
 
-test('invalid voice offers spend no session and a rejected offer reports the applicable limit', async () => {
+test('invalid voice offers spend no session and valid offers reach the provider across repeated connections', async t => {
   const origin='https://residue.test';
   const request = sdp => new Request(origin+'/api/live',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({protein_id:'P42212',sdp})});
   let attempts = 0;
@@ -361,8 +361,10 @@ test('invalid voice offers spend no session and a rejected offer reports the app
   assert.equal(invalid.status,400);
   assert.equal(attempts,0);
   const offer='v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n';
-  const rapid=await worker.fetch(request(offer),{LIVE_RATE:limiter});
-  assert.equal((await rapid.json()).limit,'per_minute');
-  const daily=await worker.fetch(request(offer),{ALLOWANCE:{idFromName:x=>x,get:()=>({fetch:async()=>new Response(null,{status:429})})}});
-  assert.equal((await daily.json()).limit,'daily');
+  t.mock.method(globalThis,'fetch', async () => Response.json({transport:{sdp:'answer'}}));
+  for(let i=0;i<32;i++){
+    const rapid=await worker.fetch(request(offer),{OPENAI_API_KEY:'fixture',LIVE_RATE:limiter});
+    assert.equal(rapid.status,200);
+  }
+  assert.equal(attempts,0);
 });
