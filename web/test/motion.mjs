@@ -172,6 +172,9 @@ try {
   view.focus([{ start: 94, end: 94 }, { start: 119, end: 119 }],
     { kind: 'distance', positions: [94, 119], angstroms: 5.5 });
   advance();
+  const painted = [...colors].map(css => css.slice(4,-1).split(',').map(Number));
+  assert.ok(painted.some(([r,g,b]) => b > g && b - r > 35), 'First endpoint must be blue');
+  assert.ok(painted.some(([r,g,b]) => r > g && r - b > 35), 'Second endpoint must be orange in the same frame');
   assert.equal(measurement.angstroms, 5.5);
   const endpoints = measurement.points.map(p => [p.x, p.y]);
   assert(Math.hypot(endpoints[0][0] - endpoints[1][0], endpoints[0][1] - endpoints[1][1]) > 5);

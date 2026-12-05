@@ -1,5 +1,6 @@
 import library from '../src/regions.data.json' with { type: 'json' };
 import { briefings } from '../src/briefings.js';
+import { colorRanges, mentionedHighlights } from '../src/highlights.js';
 import { requestedRanges } from '../src/spoken-range.js';
 import { offeredChoice, sequenceQuestion, tourContinuation } from '../src/speech-intent.js';
 import { supportsLigand } from './ligands.js';
@@ -70,6 +71,10 @@ export function normalizeMoment(input) {
   moment.model = ['flash', 'tuned'].includes(input.model) ? input.model : 'auto';
   const candidates = allFeatures(moment.protein);
   moment.current = visitedFeature(moment.protein, input.focus) || moment.current;
+  const slots = input.color_slots;
+  if (moment.current && Array.isArray(slots) && slots.length === moment.current.spans.length &&
+      new Set(slots).size === slots.length && slots.every(n => Number.isInteger(n) && n >= 0 && n < 1024))
+    moment.colors = colorRanges(moment.current.spans, slots);
   const view = input.view_context;
   if (moment.current && view && typeof view === 'object') {
     moment.viewContext = {
@@ -503,6 +508,9 @@ export async function observe(env, moment) {
   const gate = await approveTranscript(env, moment);
   const meta = { ...empty(moment.protein, null), ...gate };
   if (!gate.approved) return meta;
+  const referenced = mentionedHighlights(moment.latest.text, moment.colors);
+  if (referenced.length && (gate.change_view ?? 0) < .72)
+    return { ...meta, localizer:'viewer_readback', reply:referenced.map(s => s.cue + ' marks ' + regionName([s]).toLowerCase()).join('. ') + '.' };
   if (moment.current && moment.latest.role === 'visitor' && asksForDisplayedNumbers(moment.latest.text))
     return { ...meta, localizer: 'viewer_readback', reply: 'The current highlight covers residues ' + formatRanges(moment.current.spans) + '.' };
   // The guide can keep explaining an existing selection without asking the
@@ -557,6 +565,7 @@ export function guideInstructions(protein, model = 'auto') {
     'You are a biology teacher in a conversation. On connection, speak the short opening supplied by the client once, then listen. If the visitor begins speaking, give them the floor.',
     'Answer what the visitor wonders about. Usually two or three short sentences are enough. Finish with the scientific point and leave room for the visitor. Save directions, follow-up questions, invitations to navigate, quizzes and offers of another stop for visitors who explicitly ask for suggestions or a tour.',
     'Explain one idea at a time. Ordinary questions can move the camera automatically. Stay with the current subject long enough to finish the explanation. When your lesson genuinely introduces a different structure, name it naturally. Leave the visitor space to speak. Give residue numbers when asked. Avoid narrating camera movements or reading off a succession of selections. When a group of strands is the subject, teach the group together.',
+    'A completed screen update contains the current highlights with their spoken colors, residue ranges and 3D coverage. Use that latest map for phrases like “the blue stretch” when distinguishing visible parts helps the biology. If a cue includes a position, say it with the color. A sequence-only highlight is visible in Sequence. Colors identify positions; they carry no biological meaning. Use the supplied evidence for function. A color reference can be explained while the camera stays still.',
     'Only the connection opening or speech heard from the visitor starts a reply. Read screen state and source evidence privately. During silence, keep listening even when the camera changes. While speaking, finish the explanation naturally. Never acknowledge a screen update aloud. If the visitor asks what is currently highlighted, read the exact residue numbers from the latest screen state.',
     'Fine-tuned Clairic Flash chooses the highlighted residues from the full protein sequence and the spoken question. An offset can be tentative, unfamiliar, larger or smaller than a published feature. Give a coherent explanation of the topic; describe a particular site as confirmed only when the viewer provides evidence. Avoid narrating tool failures, asking for exact residue numbers, or implying an unspecified binding partner has a known site. If evidence is missing, state that specific limit once. Use source evidence and delegate when you need help interpreting an unfamiliar offset.',
     'The viewer can measure C-alpha distances and find nearby residues. Use the actual measurement before quoting a distance.',

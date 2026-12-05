@@ -1,3 +1,4 @@
+import { assignHighlights } from './highlights.js';
 const $ = (id) => document.getElementById(id);
 const element = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -17,13 +18,14 @@ export function showSequence(protein, feature, startingAt) {
     : `${protein.sequence.length} amino acids`;
   const count = matchMedia('(max-width: 530px)').matches ? 20 : 40;
   const rows = document.createDocumentFragment();
+  const highlights = feature?.highlights || assignHighlights(feature?.spans || []);
   for (let start = 0; start < protein.sequence.length; start += count) {
     const row = element('div', 'sequence-row', '');
     row.append(element('span', 'sequence-index', String(start + 1)));
     const letters = element('div', 'letters', '');
     for (let index = start; index < Math.min(start + count, protein.sequence.length); index++) {
       const n = index + 1;
-      const chosen = feature && contains(feature.spans, n);
+      const chosen = highlights.find(s => s.start <= n && n <= s.end);
       const letter = element(
         chosen ? 'mark' : 'span',
         contains(protein.observedSpans, n) ? '' : 'unresolved',
@@ -32,6 +34,8 @@ export function showSequence(protein, feature, startingAt) {
       if (chosen) {
         row.dataset.selected = 'true';
         letter.dataset.position = String(n);
+        letter.style.setProperty('--range-color', chosen.hex);
+        letter.title = chosen.color + ' · ' + n;
       }
       if ((index - start) % 10 === 0 && index > start)
         letters.append(element('span', 'sequence-gap', ' '));
@@ -50,18 +54,18 @@ export function showSequence(protein, feature, startingAt) {
   $('sequence-rows').replaceChildren(rows);
   const legend = $('sequence-legend');
   legend.replaceChildren();
-  if (feature) legend.append(element('span', 'legend-mark', 'Selected residues'));
+  if (feature) legend.append(element('span', '', highlights.length === 1 ? 'Colored letters mark the selection' : 'Letter colors match the 3D view'));
   if (protein.observedSpans.reduce((n, s) => n + s.end - s.start + 1, 0) < protein.sequence.length)
     legend.append(element('span', 'legend-missing', `Without coordinates in ${protein.pdb}`));
   $('sequence-reference').href = `https://www.uniprot.org/uniprotkb/${protein.id}/entry#sequences`;
   if (!dialog.open) dialog.showModal();
   const selector = $('sequence-interval');
-  const spans = feature?.spans || [];
+  const spans = highlights;
   $('interval-picker').hidden = spans.length < 2;
   selector.replaceChildren(
     ...spans.map(
       (span, i) =>
-        new Option(coordinates(span) + ' · ' + (i + 1) + ' of ' + spans.length, String(i)),
+        new Option(span.color + ' · ' + coordinates(span) + ' · ' + (i + 1) + ' of ' + spans.length, String(i)),
     ),
   );
   const go = (initial = false) => {

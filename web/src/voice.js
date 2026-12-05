@@ -3,6 +3,7 @@ import { streamingDictation } from './dictation.js';
 import { requestedRanges } from './spoken-range.js';
 import { visitorIntent } from './speech-intent.js';
 import { briefings } from './briefings.js';
+import { assignHighlights, highlightContext, mentionedHighlights } from './highlights.js';
 const microphone = {
   audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   video: false,
@@ -11,6 +12,7 @@ export const recognitionType = () => window.SpeechRecognition || window.webkitSp
 export function viewerUpdate(protein, feature, role, movement = {}, note = '') {
   const state = {
     protein: protein.commonName, feature: feature.label, residues: feature.spans,
+    highlights: highlightContext(protein, feature.highlights || assignHighlights(feature.spans)),
     view: feature.sequenceOnly ? 'Sequence selection outside the measured structure'
       : movement.keepCamera ? 'Highlight updated in the current framing' : 'Camera focused on the highlighted residues',
     source: feature.estimate ? 'Fine-tuned Clairic Flash' : feature.measurement ? 'Measured structure' : 'Viewer selection',
@@ -274,6 +276,7 @@ export function liveVoice({
       const anotherRange =
         requested?.spans && JSON.stringify(requested.spans) !== JSON.stringify(lastFeature?.spans);
       const newSiteQuestion = Boolean(lastFeature && recent && !explicit &&
+        !mentionedHighlights(recent, lastFeature.highlights || assignHighlights(lastFeature.spans)).length &&
         !/\b(?:this|these|the current|the highlighted) (?:selection|highlight|offset|residues|site)\b/i.test(recent) &&
         visitorIntent(recent) &&
         !belongsToDelegation(recent, lastFeatureQuestion));

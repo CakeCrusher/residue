@@ -4,6 +4,7 @@ import './studio.css';
 import { proteins } from './catalog.js';
 import { measurementById } from '../worker/geometry.js';
 import { selectedEvidenceReply } from './delegation.js';
+import { assignHighlights } from './highlights.js';
 import { createMoleculeView } from './molecule.js';
 import { TranscriptObserver } from './observer.js';
 import { liveVoice, transcription } from './voice.js';
@@ -160,6 +161,7 @@ const observer = new TranscriptObserver({
   context: () => ({
     protein_id: protein.id,
     focus: focused?.id ?? null,
+    ...(focused ? {color_slots:focused.highlights.map(row => row.slot)} : {}),
     visited: visits.get(protein.id) || [],
     model: spanModel,
   }),
@@ -244,7 +246,7 @@ const observer = new TranscriptObserver({
       if (feature.id !== focused?.id || refocus) {
         focusOn(feature, data.keep_camera, turn, data.change_view ?? data.forward);
         siteLog(feature, data, turn);
-        currentVoice?.show(feature, turn.role, visits.get(protein.id), data.guide_note, turn.text, {
+        currentVoice?.show(focused, turn.role, visits.get(protein.id), data.guide_note, turn.text, {
           keepCamera: Boolean(data.keep_camera), observed: Number($('molecule').dataset.focusCount),
         });
       } else if (turn.role === 'visitor' && turn.final && data.reply)
@@ -364,6 +366,7 @@ function chooseProtein(p) {
 function focusOn(f, keepCamera = false, turn, strength) {
   selectedEvidence = null;
   delete studio.dataset.research;
+  f = {...f, highlights:assignHighlights(f.spans, focused?.highlights)};
   focused = f;
   lastFocusContext = {topic:turn?.text || f.label, role:turn?.role || 'viewer', strength:strength ?? .85, at:Date.now()};
   const visited = visits.get(protein.id) || [];
@@ -391,9 +394,13 @@ function focusOn(f, keepCamera = false, turn, strength) {
         : f.label;
   const spans = $('feature-spans');
   spans.replaceChildren();
-  for (const s of f.spans.slice(0, 4)) {
+  for (const s of f.highlights.slice(0, 4)) {
     const chip = named('button', range(s));
     chip.type = 'button';
+    chip.className = 'range-color';
+    chip.style.setProperty('--range-color', s.hex);
+    chip.title = s.color + ' · ' + range(s);
+    chip.setAttribute('aria-label', s.color + ', residues ' + range(s) + '. Open in sequence');
     chip.addEventListener('click', () => showSequence(protein, f, s.start));
     if (f.spans.length === 1 && s.end - s.start < 8)
       chip.append(named('b', protein.sequence.slice(s.start - 1, s.end)));
@@ -416,7 +423,7 @@ function focusOn(f, keepCamera = false, turn, strength) {
   $('feature-source').href = f.sourceUrl;
   $('feature-source').firstChild.textContent = f.estimate ? 'Reference sequence ' : 'Source ';
   view.setFrame(stageFrame);
-  view.focus(f.spans, f.measurement, keepCamera);
+  view.focus(f.spans, f.measurement, keepCamera, f.highlights);
   setUrl();
 }
 function resetView() {

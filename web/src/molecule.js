@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { assignHighlights } from './highlights.js';
 import gfp from '../public/structures/1gfl.json' with { type: 'json' };
 import carbonicAnhydrase from '../public/structures/2cba.json' with { type: 'json' };
 import insulin from '../public/structures/1mso.json' with { type: 'json' };
@@ -303,8 +304,10 @@ class Surface {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
-    geometry.setAttribute('focusMask', new THREE.BufferAttribute(new Float32Array(this.labels.length * 2), 2)
-      .setUsage(THREE.DynamicDrawUsage));
+    for (const name of ['focusFrom', 'focusTo']) {
+      geometry.setAttribute(name, new THREE.BufferAttribute(new Uint8Array(this.labels.length * 4), 4, true)
+        .setUsage(THREE.DynamicDrawUsage));
+    }
     geometry.setIndex(this.indices);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
@@ -346,7 +349,7 @@ function webglScene(canvas, options, palette) {
   rig.add(sky, key, fill, rim);
   scene.add(rig);
   const uniforms = {
-    uAccent: { value: new THREE.Color() }, uAtmosphere: { value: new THREE.Color(palette.depth) },
+    uAtmosphere: { value: new THREE.Color(palette.depth) },
     uFocusTime: { value: 1 }, uSelected: { value: 0 }, uBuried: { value: 1 },
     uDepthCenter: { value: 100 }, uRadius: { value: 30 }
   };
@@ -355,23 +358,23 @@ function webglScene(canvas, options, palette) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = [
-      'attribute vec2 focusMask;', 'uniform float uFocusTime;', 'varying float vFocused;',
+      'attribute vec4 focusFrom, focusTo;', 'uniform float uFocusTime;', 'varying vec4 vFocus;',
       shader.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n vFocused = mix(focusMask.x, focusMask.y, uFocusTime);')
+        '#include <begin_vertex>\n vFocus = mix(focusFrom, focusTo, uFocusTime);')
     ].join('\n');
     shader.fragmentShader = [
-      'varying float vFocused;', 'uniform vec3 uAccent, uAtmosphere;',
+      'varying vec4 vFocus;', 'uniform vec3 uAtmosphere;',
       'uniform float uDepthCenter, uRadius, uSelected;',
       shader.fragmentShader
         .replace('#include <color_fragment>', [
           '#include <color_fragment>',
-          'diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - .21 * uSelected), uAccent, vFocused);'
+          'diffuseColor.rgb = diffuseColor.rgb * (1.0 - .21 * uSelected) * (1.0 - vFocus.a) + vFocus.rgb;'
         ].join('\n'))
         .replace('#include <opaque_fragment>', [
           'float depthFade = smoothstep(-.62, .89, (vViewPosition.z - uDepthCenter) / uRadius);',
           'float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.2);',
-          'outgoingLight += uAccent * (.17 + .14 * rim) * vFocused;',
-          'outgoingLight = mix(outgoingLight, uAtmosphere, depthFade * (.36 - .21 * vFocused));',
+          'outgoingLight += vFocus.rgb * (.17 + .14 * rim);',
+          'outgoingLight = mix(outgoingLight, uAtmosphere, depthFade * (.36 - .21 * vFocus.a));',
           '#include <opaque_fragment>'
         ].join('\n'))
     ].join('\n');
@@ -382,19 +385,19 @@ function webglScene(canvas, options, palette) {
   const buried = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth,
     vertexShader: [
-      'attribute vec2 focusMask;', 'uniform float uFocusTime;',
-      'varying float vMask;', 'varying vec3 vNormal, vEye;',
+      'attribute vec4 focusFrom, focusTo;', 'uniform float uFocusTime;',
+      'varying vec4 vFocus;', 'varying vec3 vNormal, vEye;',
       'void main() {',
-      '  vMask = mix(focusMask.x, focusMask.y, uFocusTime);',
+      '  vFocus = mix(focusFrom, focusTo, uFocusTime);',
       '  vec4 mv = modelViewMatrix * vec4(position, 1.);',
       '  vNormal = normalMatrix * normal; vEye = -mv.xyz;',
       '  gl_Position = projectionMatrix * mv;', '}'
     ].join('\n'),
     fragmentShader: [
-      'uniform vec3 uAccent;', 'uniform float uBuried;', 'varying float vMask;', 'varying vec3 vNormal, vEye;',
-      'void main() {', '  if (vMask < .015) discard;',
+      'uniform float uBuried;', 'varying vec4 vFocus;', 'varying vec3 vNormal, vEye;',
+      'void main() {', '  if (vFocus.a < .015) discard;',
       '  float edge = 1. - abs(dot(normalize(vNormal), normalize(vEye)));',
-      '  gl_FragColor = vec4(uAccent * (.82 + .35 * edge), (.54 + .19 * edge) * vMask * uBuried);',
+      '  gl_FragColor = vec4(vFocus.rgb / vFocus.a * (.82 + .35 * edge), (.54 + .19 * edge) * vFocus.a * uBuried);',
       '  #include <tonemapping_fragment>', '  #include <colorspace_fragment>', '}'
     ].join('\n')
   });
@@ -410,7 +413,7 @@ function webglScene(canvas, options, palette) {
       solid = overlay = null;
       renderer.clear();
     },
-    attach(surface, model, accent) {
+    attach(surface, model) {
       solid = new THREE.Mesh(surface.geometry, material);
       solid.castShadow = solid.receiveShadow = true;
       overlay = new THREE.Mesh(surface.geometry, buried);
@@ -423,7 +426,6 @@ function webglScene(canvas, options, palette) {
       const shadow = key.shadow.camera;
       Object.assign(shadow, { left: -r, right: r, top: r, bottom: -r, near: r, far: r * 5.5 });
       shadow.updateProjectionMatrix();
-      uniforms.uAccent.value.set(accent);
       uniforms.uRadius.value = r;
     },
     draw(camera, focusTime, selected, buriedStrength) {
@@ -457,8 +459,8 @@ function softwareScene(canvas, options, palette) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('This canvas cannot provide a drawing context.');
   const vp = new THREE.Matrix4();
-  const accent = new THREE.Color();
   const depth = new THREE.Color(palette.depth);
+  const depthRGB = depth.toArray();
   const key = V(-.58, .78, .84).normalize();
   const rim = V(.80, .58, -.82).normalize();
   let surface, screen, polygons, radius, width, height;
@@ -478,10 +480,9 @@ function softwareScene(canvas, options, palette) {
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     },
     clear,
-    attach(data, model, color) {
+    attach(data, model) {
       surface = data;
       radius = model.radius;
-      accent.set(color);
       screen = new Float32Array(data.labels.length * 3);
       const normals = data.geometry.attributes.normal;
       const colors = data.geometry.attributes.color;
@@ -499,7 +500,8 @@ function softwareScene(canvas, options, palette) {
       const view = camera.matrixWorldInverse.elements;
       const m = vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
       const vertices = surface.geometry.attributes.position.array;
-      const mask = surface.geometry.attributes.focusMask.array;
+      const before = surface.geometry.attributes.focusFrom.array;
+      const after = surface.geometry.attributes.focusTo.array;
       for (let i = 0; i < vertices.length; i += 3) {
         const x = vertices[i], y = vertices[i + 1], z = vertices[i + 2];
         const w = m[3] * x + m[7] * y + m[11] * z + m[15];
@@ -527,18 +529,18 @@ function softwareScene(canvas, options, palette) {
       ctx.lineWidth = .46;
       for (const p of polygons) {
         if (!p.visible) continue;
-        const a = p.face[0] * 2, c = p.face[2] * 2;
-        const weight = .5 * (lerp(mask[a], mask[a + 1], focusTime) + lerp(mask[c], mask[c + 1], focusTime));
+        const a = p.face[0] * 4, c = p.face[2] * 4;
+        const weight = lerp(before[a+3] + before[c+3], after[a+3] + after[c+3], focusTime) / 510;
         p.mask = weight;
         const diffuse = Math.max(0, p.n.dot(keyWorld));
         const edge = Math.max(0, p.n.dot(rimWorld));
         const light = .33 + .65 * diffuse + .14 * edge + .19 * diffuse ** 8;
         const fade = smoothstep((p.z + view[14]) / radius, -.62, .89) * (.37 - .22 * weight);
         const context = 1 - .21 * selected;
-        const rgb = [accent.r, accent.g, accent.b].map((col, i) => channel(lerp(
-          lerp(p.rgb[i] * context, col, weight) * light + .16 * weight * col,
-          [depth.r, depth.g, depth.b][i], fade
-        )));
+        const rgb = p.rgb.map((base, i) => {
+          const tint = weight ? lerp(before[a+i] + before[c+i], after[a+i] + after[c+i], focusTime) / 510 : 0;
+          return channel(lerp((base * context * (1 - weight) + tint) * light + .16 * tint, depthRGB[i], fade));
+        });
         p.color = 'rgb(' + rgb.join(',') + ')';
         ctx.fillStyle = ctx.strokeStyle = p.color;
         path(p); ctx.fill(); ctx.stroke();
@@ -696,7 +698,7 @@ export function createMoleculeView(canvas, options = {}) {
   let disposed = false, serial = 0, abort = null;
   let model = null, surface = null, protein = null;
   const assets = new Map(BUNDLED);
-  let pendingSpans = [], selected = new Set(), selectedPoints = [];
+  let pendingSpans = [], pendingHighlights = [], selected = new Set(), selectedPoints = [];
   let pendingMeasurement = null, measurementPoints = null;
   let anchorPoint = null, anchorKind = null;
   const screenPoint = V();
@@ -900,23 +902,36 @@ export function createMoleculeView(canvas, options = {}) {
 
   function writeMasks() {
     if (!groupMasks) return;
-    const attr = surface.geometry.attributes.focusMask;
+    const {focusFrom, focusTo} = surface.geometry.attributes;
     for (let i = 0; i < surface.labels.length; i++) {
-      const group = 2 * surface.labels[i];
-      attr.array[2 * i] = groupMasks[group];
-      attr.array[2 * i + 1] = groupMasks[group + 1];
+      const group = 8 * surface.labels[i];
+      for (let k = 0; k < 4; k++) {
+        focusFrom.array[4*i+k] = Math.round(255 * groupMasks[group+k]);
+        focusTo.array[4*i+k] = Math.round(255 * groupMasks[group+4+k]);
+      }
     }
-    attr.needsUpdate = true;
+    focusFrom.needsUpdate = focusTo.needsUpdate = true;
   }
 
   function masks(sequenceOnly) {
     // Group IDs follow residue and detail order at either mesh resolution.
-    groupMasks ??= new Float32Array(2 * surface.groups.length);
+    groupMasks ??= new Float32Array(8 * surface.groups.length);
+    const siteColors = new Map();
+    for (const {start, end, hex} of pendingHighlights) {
+      const color = new THREE.Color(hex);
+      for (let n = start; n <= end; n++) if (selected.has(n)) siteColors.set(n, color);
+    }
     const f = ease(focusTime);
     for (const g of surface.groups) {
-      const j = g.id * 2;
-      groupMasks[j] = sequenceOnly ? 0 : lerp(groupMasks[j], groupMasks[j + 1], f);
-      groupMasks[j + 1] = g.sites.some(s => selected.has(s)) ? 1 : 0;
+      const j = g.id * 8;
+      for (let k = 0; k < 4; k++) groupMasks[j+k] = sequenceOnly ? 0 : lerp(groupMasks[j+k], groupMasks[j+4+k], f);
+      const colors = new Set(g.sites.map(s => siteColors.get(s)).filter(Boolean));
+      // A shared ion keeps its material when ligands belong to different colors.
+      const color = colors.size === 1 ? colors.values().next().value : null;
+      groupMasks[j+4] = color?.r || 0;
+      groupMasks[j+5] = color?.g || 0;
+      groupMasks[j+6] = color?.b || 0;
+      groupMasks[j+7] = color ? 1 : 0;
     }
     writeMasks();
     selectionBefore = currentSelection();
@@ -927,9 +942,10 @@ export function createMoleculeView(canvas, options = {}) {
     if (sequenceOnly) lastDraw = -Infinity;
   }
 
-  function focus(spans, measurement = null, keepCamera = false) {
+  function focus(spans, measurement = null, keepCamera = false, highlights) {
     if (disposed) return;
     pendingSpans = orderedSpans(spans, protein?.sequence?.length ?? 0);
+    pendingHighlights = highlights || assignHighlights(pendingSpans, pendingHighlights);
     pendingMeasurement = measurement?.kind === 'distance' ? measurement : null;
     measurementPoints = null;
     options.onMeasurement?.(null);
@@ -1021,7 +1037,7 @@ export function createMoleculeView(canvas, options = {}) {
     abort?.abort();
     abort = new AbortController();
     clearModel();
-    protein = next; pendingSpans = [];
+    protein = next; pendingSpans = []; pendingHighlights = [];
     status('loading');
     try {
       let asset = assets.get(next.structureUrl);
@@ -1045,7 +1061,7 @@ export function createMoleculeView(canvas, options = {}) {
       pose = home();
       manual = false; lastTime = null; lastDraw = -Infinity; time = idle = 0;
       canvas.setAttribute('aria-label', next.name + ', structure ' + next.pdb + '. Drag or use arrow keys to rotate. Scroll or use plus and minus to zoom. Home resets the view.');
-      if (pendingSpans.length) focus(pendingSpans, pendingMeasurement);
+      if (pendingSpans.length) focus(pendingSpans, pendingMeasurement, false, pendingHighlights);
       draw();
       status('ready', { observedCount: model.rows.length });
       schedule();

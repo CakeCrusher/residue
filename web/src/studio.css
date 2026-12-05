@@ -969,6 +969,19 @@ a svg {
 .ranges button:hover {
   background: #3a513b;
 }
+.ranges .range-color {
+  display: inline-flex;
+  align-items: center;
+}
+.range-color::before {
+  content: '';
+  width: .68em;
+  height: .68em;
+  margin-right: .52em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--range-color);
+}
 .ranges button b {
   margin-left: 7px;
   letter-spacing: 0.1em;
@@ -1068,8 +1081,8 @@ a svg {
   display: inline-block;
 }
 .letters mark {
-  background: var(--acid);
-  color: #263a27;
+  background: var(--range-color, var(--acid));
+  color: #14201b;
 }
 .letters .unresolved {
   color: #96a18d;
@@ -1078,7 +1091,7 @@ a svg {
   text-underline-offset: 4px;
 }
 .letters mark.unresolved {
-  color: #2a402a;
+  color: #14201b;
 }
 .sequence-gap {
   width: 0.6em;

@@ -1,27 +1,31 @@
+import { clearSessions, isHistoryKey, protectLegacySessions, readSessions, saveSession } from './session-storage.js';
+
 const box = document.getElementById('session-dialog');
 const access = document.getElementById('session-log');
-const key = 'residue.voice-sessions.v1';
-let sessions = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(key) || '[]');
-  if (Array.isArray(saved))
-    sessions = saved.filter((s) => typeof s.name === 'string' && Array.isArray(s.lines)).slice(-5);
-} catch {}
-let current, persistTimer;
+let current, persistTimer, dirty = false;
+function history() {
+  try { return readSessions(localStorage, current); } catch { return current?.lines.length ? [current] : []; }
+}
 const persist = () => {
+  if (!dirty || !current) return;
   try {
-    localStorage.setItem(key, JSON.stringify(sessions));
+    saveSession(localStorage, current);
+    dirty = false;
   } catch {}
 };
 window.addEventListener('pagehide', persist);
 const save = () => {
-  access.hidden = !sessions.some((s) => s.lines.length);
+  dirty = true;
+  current.updatedAt = new Date().toISOString();
+  access.hidden = false;
   clearTimeout(persistTimer);
   persistTimer = setTimeout(persist, 350);
 };
 export function startLog(protein) {
+  clearTimeout(persistTimer);
+  persist();
+  dirty = false;
   current = { name: protein.commonName, time: new Date().toISOString(), lines: [] };
-  sessions = [...sessions.filter((s) => s.lines.length).slice(-4), current];
 }
 export function speakLog(role, text, id) {
   if (!current || !text) return;
@@ -59,7 +63,7 @@ export function gateLog(id, role, result) {
 access.addEventListener('click', () => {
   const wrap = document.getElementById('session-lines');
   wrap.replaceChildren();
-  for (const s of [...sessions].reverse()) {
+  for (const s of history().reverse()) {
     const title = document.createElement('h3');
     title.textContent =
       s.name +
@@ -93,9 +97,26 @@ access.addEventListener('click', () => {
 });
 document.getElementById('close-session').addEventListener('click', () => box.close());
 document.getElementById('clear-sessions').addEventListener('click', () => {
-  sessions = [];
+  clearTimeout(persistTimer);
+  dirty = false;
   current = null;
-  save();
+  try { clearSessions(localStorage); } catch {}
+  access.hidden = true;
   box.close();
 });
-access.hidden = !sessions.some((s) => s.lines.length);
+window.addEventListener('storage', event => {
+  if (event.key !== null && !isHistoryKey(event.key)) return;
+  if (event.key === 'residue.voice-sessions.v1') {
+    try { protectLegacySessions(localStorage); } catch {}
+  }
+  if (current && (!event.key || (event.key === 'residue.voice-history-cleared' && current.time <= event.newValue))) {
+    clearTimeout(persistTimer);
+    dirty = false;
+    current = null;
+  }
+  access.hidden = !history().length;
+});
+// Seed independent records while the legacy aggregate still contains the latest
+// conversations. A refresh can then coexist with tabs running an older build.
+try { protectLegacySessions(localStorage); } catch {}
+access.hidden = !history().length;

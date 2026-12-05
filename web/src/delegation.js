@@ -47,10 +47,20 @@ export function offsetResearch({ protein, lookup, publish, onEvidence, delay = 6
   function emit(entry, result, delegationId) {
     if (closed || entry !== shown) return;
     onEvidence?.(entry.feature, result);
+    const coloredEvidence = [];
+    for (const hit of result.evidence || []) {
+      for (const row of entry.feature.highlights || []) {
+        const shared = (hit.spans || []).map(s => [Math.max(row.start, s.start), Math.min(row.end, s.end)])
+          .filter(([start, end]) => start <= end)
+          .map(([start, end]) => start === end ? start : start + '–' + end);
+        if (shared.length) coloredEvidence.push(row.cue + ' overlaps ' + hit.label + ' at ' + shared.join(', '));
+      }
+    }
     publish('session.thinking.append', {
       content:
         'Evidence for the currently displayed residues. ' +
         result.summary +
+        (coloredEvidence.length ? ' Documented overlaps by color: ' + coloredEvidence.join('. ') + '.' : '') +
         (entry.feature.estimate && result.evidence?.length && result.selected_residues
           ? ' Of the ' +
             result.selected_residues +

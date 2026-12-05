@@ -1,0 +1,38 @@
+{
+  "release": "c88f5db7-efe5-45d6-bf23-9dbb5c1b7cf8",
+  "protein": "P42212",
+  "initialSelection": "?protein=P42212&range=23,26-28,65",
+  "method": "Spoke a synthetic question through the production browser UI into a real GPT Live WebRTC session. The physical microphone and audio playback were unused. Observed the WebGL view and opened Sequence to check the same five positions.",
+  "question": "Which color marks residue sixty five, and which residues are orange? I mean the colors already on screen",
+  "guideAnswer": "Sixty five is purple, and the orange ones are twenty six through twenty eight.",
+  "colorMapDelivered": [
+    {
+      "color": "blue",
+      "end": 23,
+      "start": 23,
+      "visible": "3D and sequence"
+    },
+    {
+      "color": "orange",
+      "end": 28,
+      "start": 26,
+      "visible": "3D and sequence"
+    },
+    {
+      "color": "purple",
+      "end": 65,
+      "start": 65,
+      "visible": "3D and sequence"
+    }
+  ],
+  "swatchesInSequence": [
+    "blue · 23 · 1 of 3",
+    "orange · 26–28 · 2 of 3",
+    "purple · 65 · 3 of 3"
+  ],
+  "selectionChangesDuringQuestionAndAnswer": 0,
+  "jevChecks": 24,
+  "voiceErrors": 0,
+  "rtcPacketsReceived": 1244,
+  "rtcPacketsSent": 1267
+}
