@@ -34,5 +34,55 @@
   "jevChecks": 24,
   "voiceErrors": 0,
   "rtcPacketsReceived": 1244,
-  "rtcPacketsSent": 1267
+  "rtcPacketsSent": 1267,
+  "liveModelTrial": {
+    "release": "6221b64f-0090-4365-8429-59a48104ddab",
+    "entry": "Unselected whole molecule, live voice mode",
+    "initialQuestion": "Which parts build the whole beta barrel",
+    "localizer": "Fine-tuned Clairic Flash",
+    "displayedModelRanges": [
+      {
+        "color": "blue",
+        "end": 23,
+        "start": 23,
+        "visible": "3D and sequence"
+      },
+      {
+        "color": "orange",
+        "end": 28,
+        "start": 26,
+        "visible": "3D and sequence"
+      },
+      {
+        "color": "purple",
+        "end": 48,
+        "start": 48,
+        "visible": "3D and sequence"
+      },
+      {
+        "color": "lime",
+        "end": 65,
+        "start": 65,
+        "visible": "3D and sequence"
+      },
+      {
+        "color": "pink",
+        "end": 105,
+        "start": 101,
+        "visible": "3D and sequence"
+      },
+      {
+        "color": "teal",
+        "end": 230,
+        "start": 230,
+        "visible": "3D and sequence"
+      }
+    ],
+    "timeFromSpeechOnsetToDisplayMs": 3286,
+    "followup": "What residue numbers are shown in blue, and what numbers are shown in orange? I mean these highlights",
+    "guideAnswer": "Blue is residue 23; orange is a short 26 to 28 stretch.",
+    "cameraMovesAcrossBothQuestions": 1,
+    "cameraMovesDuringColorFollowup": 0,
+    "voiceErrors": 0
+  }
 }
