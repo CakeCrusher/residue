@@ -3,7 +3,7 @@ import test from 'node:test';
 import { TranscriptObserver } from '../src/observer.js';
 
 const approved = {router:'jev', approved:true};
-const result = (start, end = start) => ({...approved, localizer:'tuned-flash', spans:[{start, end}]});
+const result = (start, end = start, change = .98) => ({...approved, forward:.92, change_view:change, localizer:'tuned-flash', spans:[{start, end}]});
 const deny = {router:'jev', approved:false, spans:[]};
 function deferred() {
   let finish;
@@ -44,6 +44,8 @@ test('continuous visitor speech reaches Jev every 400 ms while one model call is
   assert.equal(runs,2);
   assert.equal(calls.at(-1).request.latest.text,'Why do these strands seem to wrap around the bright green center');
   await tick(400); await tick(400);
+  assert.equal(views.length,1);
+  for (let i=0;i<6;i++) await tick(400);
   assert.equal(views.length,2);
   const done = calls.length;
   await tick(10000);
@@ -87,14 +89,14 @@ test('a replacement transcript cannot replay a stale region', async t => {
   assert.deepEqual(views.map(v => v.out.spans),[[{start:60,end:63}]]);
 });
 
-test('a second close prediction updates the highlight after the animation interval without reframing', async t => {
+test('a confident completed refinement updates nearby residues once in the existing camera framing', async t => {
   const {observer,views,tick} = setup(t, r => result(10, r.latest.text.includes('center') ? 22 : 20));
   observer.add('visitor','Show the strands',{key:'v'});
   await tick(400);
-  observer.add('visitor','Show the strands near the center',{key:'v'});
+  observer.add('visitor','Show the strands near the center.',{key:'v',final:true});
   await tick(400);
   assert.equal(views.length,1);
-  await tick(400); await tick(400);
+  for (let i=0;i<8;i++) await tick(400);
   assert.equal(views.length,2);
   assert.equal(views[1].out.keep_camera,true);
   assert.deepEqual(views[1].out.spans,[{start:10,end:22}]);
@@ -171,4 +173,87 @@ test('a Jev-approved readback keeps the current view when an earlier partial ret
   await tick(400);
   job.finish(result(80)); await tick(800);
   assert.deepEqual(views.map(v=>v.out.localizer),['viewer_readback']);
+});
+
+test('describing the current highlight repeatedly holds all its spans together, even after the view ages', async t => {
+  const group = [{start:23,end:23},{start:26,end:28},{start:65,end:65}];
+  let repeated = 0;
+  const {observer,views,calls,tick} = setup(t, r => {
+    if (r.latest.role === 'visitor') return {...result(23),spans:group};
+    return result(++repeated % 2 ? 28 : 196, undefined, .12);
+  });
+  observer.add('visitor','Which parts are active?',{key:'v',final:true}); await tick(400);
+  for (const [i, text] of ['The site touches a strand.','This helps make the wall.',
+      'Those numbers mark the same stretch.','An amino acid is one link in the chain.'].entries()) {
+    observer.add('guide',text,{key:'g-'+i,final:true}); await tick(400); await tick(3500);
+  }
+  await tick(20000);
+  assert.equal(repeated,4);
+  assert.deepEqual(views.map(v=>v.out.spans),[group]);
+  const state = calls.at(-1).request.view_context;
+  assert.equal(state.topic,'Which parts are active?');
+  assert.equal(state.source,'visitor');
+  assert.ok(state.age_ms > 8000);
+});
+
+test('a presenter can introduce a new target while Jev keeps polling, with one move at the completed sentence', async t => {
+  const {observer,views,calls,tick} = setup(t, r => r.latest.role === 'visitor' ? result(24,35) : result(65,67,.96));
+  observer.add('visitor','Where does this strand run?',{key:'v',final:true}); await tick(400);
+  await tick(6000);
+  for (const text of ['Now let’s see the chromophore','Now let’s see the chromophore at the middle','Now let’s see the chromophore at the middle of the barrel']) {
+    observer.add('guide',text,{key:'g'}); await tick(400);
+    assert.equal(views.length,1);
+  }
+  observer.add('guide','Now let’s see the chromophore at the middle of the barrel.',{key:'g',final:true});
+  await tick(400);
+  assert.deepEqual(views.map(v=>v.out.spans),[[{start:24,end:35}],[{start:65,end:67}]]);
+  assert.ok(calls.filter(c=>c.request.latest.role === 'guide').length >= 3);
+});
+
+test('a moderate new question must wait longer immediately after a move than on an old view', async t => {
+  const {observer,views,tick} = setup(t, r => r.latest.text.includes('first') ? result(10,20) : result(75,88,.78));
+  observer.add('visitor','What is the first strand?',{key:'a',final:true}); await tick(400);
+  observer.add('visitor','What binds the metal?',{key:'b',final:true}); await tick(400);
+  for (let n=0;n<4;n++) await tick(400);
+  assert.equal(views.length,1);
+  for (let n=0;n<8;n++) await tick(400);
+  assert.equal(views.length,2);
+  await tick(14000);
+  observer.add('visitor','Where is the first strand?',{key:'c',final:true}); await tick(400);
+  await tick(14000);
+  observer.add('visitor','What binds the metal?',{key:'d',final:true}); await tick(400);
+  assert.equal(views.length,4);
+  assert.equal(views.at(-1).at - views.at(-2).at,14400);
+});
+
+test('a tentative prediction and an unfinished guide clause cannot dislodge a recent strong selection', async t => {
+  const {observer,views,tick} = setup(t, r => r.latest.role === 'visitor' ? result(94,96) :
+    {...result(34,89,.88),selection:'best_available'});
+  observer.add('visitor','Where does the zinc sit?',{key:'v',final:true}); await tick(400);
+  observer.add('guide','This pocket sits near another stretch',{key:'g'}); await tick(400);
+  for (let n=0;n<32;n++) await tick(400);
+  assert.equal(views.length,1);
+});
+
+test('a visitor prediction arriving during the guide’s answer waits for the end of the sentence', async t => {
+  const waiting=deferred();
+  const {observer,views,tick}=setup(t,r => r.latest.role==='guide' ? {...approved,hold_view:true} :
+    r.latest.text.includes('glow') ? waiting.pending : result(11,22));
+  observer.add('visitor','What is this strand?',{key:'old',final:true}); await tick(400); await tick(7000);
+  observer.add('visitor','What makes it glow?',{key:'new',final:true}); await tick(400);
+  observer.add('guide','The light comes from a chemical group',{key:'g'}); await tick(400);
+  waiting.finish(result(65,67)); await tick(0); await tick(400);
+  assert.equal(views.length,1);
+  observer.add('guide','The light comes from a chemical group in the middle.',{key:'g',final:true});
+  assert.equal(views.length,2);
+  assert.deepEqual(views.at(-1).out.spans,[{start:65,end:67}]);
+});
+
+test('late guide inference is discarded and restarting voice preserves the actual age of a retained view', async t => {
+  const late=deferred(); const {observer,views,calls,tick}=setup(t,()=>late.pending);
+  observer.restoreView({label:'One strand',spans:[{start:11,end:22}]},{at:87000,topic:'The barrel wall',role:'visitor',strength:.9});
+  observer.add('guide','Next, let’s inspect the central light emitter.',{key:'g',final:true}); await tick(400);
+  assert.equal(calls[0].request.view_context.age_ms,13400);
+  await tick(11000); late.finish(result(65,67)); await tick(0);
+  assert.equal(views.length,0);
 });

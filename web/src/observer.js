@@ -15,6 +15,9 @@ export class TranscriptObserver {
     this.turns = [];
     this.events = new Set();
   }
+  restoreView(feature, previous) {
+    this.live.restore(feature, previous);
+  }
   history(turn) {
     const now = Date.now();
     return this.turns.filter(t => t.id < turn.id && now - t.updated < HISTORY_AGE).slice(-6)

@@ -1,22 +1,16 @@
 import { visitorThought } from './speech-intent.js';
+import { overlapRatio, statementEnded, switchThreshold } from './focus-policy.js';
 
 const POLL = 400;
 const CAMERA_INTERVAL = 1200;
+const PROPOSAL_LIFETIME = 8500;
 const normalize = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const signature = s => normalize(s).split(' ').filter(w =>
   !/^(?:uh|um|like|yeah|okay|so|the|a|an|please)$/.test(w)).join(' ');
 const changed = (a, b) => signature(a || '') !== signature(b);
 
-function similarSpans(left, right) {
-  if (!left?.length || !right?.length) return false;
-  const sites = new Set(left.flatMap(s => Array.from({length: s.end - s.start + 1}, (_, i) => s.start + i)));
-  let overlap = 0, total = sites.size;
-  for (const {start, end} of right) for (let i = start; i <= end; i++) {
-    if (sites.has(i)) overlap++;
-    else total++;
-  }
-  return overlap / total >= .8;
-}
+const directSelection = out => ['requested_coordinates','measured_structure','view_history'].includes(out.localizer) ||
+  out.grounding === 'requested_coordinates' || out.grounding === 'structure_measurement';
 
 // Transcript sampling, Jev approval, GPU inference and camera animation have
 // independent clocks. Each speaker's latest words replace their older draft.
@@ -36,18 +30,28 @@ export class LiveNavigation {
     this.visitorViewAt = -1;
     this.approvedVisitorId = -1;
   }
+  restore(feature, previous = {}) {
+    if (feature?.spans?.length) this.lastView = {
+      id:null, role:previous.role || 'viewer', topic:previous.topic || feature.label,
+      spans:feature.spans, at:previous.at ?? Date.now(), strength:previous.strength ?? .85,
+    };
+  }
   update(turn) {
     if (turn.captionOnly) return;
     this.turns.set(turn.role, turn);
     if (turn.role === 'visitor' && visitorThought(turn.text)) this.visitor = turn;
+    if (this.delayed && statementEnded(turn.text, turn.final)) this.flushView();
     this.schedule();
   }
   schedule() {
     if (!this.timer) this.timer = setTimeout(() => this.tick(), POLL);
   }
-  superseded(turn, text) {
-    if (turn.id < this.approvedVisitorId ||
-        (turn.role === 'guide' && this.turns.get('guide') !== turn)) return true;
+  superseded(turn, text, allowNextSentence = false) {
+    if (turn.id < this.approvedVisitorId) return true;
+    const latestGuide = this.turns.get('guide');
+    if (turn.role === 'guide' && latestGuide !== turn &&
+        !(allowNextSentence && latestGuide?.id === turn.id + 1 && statementEnded(turn.text, turn.final) &&
+          latestGuide.created - turn.updated < 3500)) return true;
     if (turn.role === 'guide' && turn.updated < this.visitorViewAt) return true;
     const now = normalize(turn.text), old = normalize(text);
     if (turn.readbackText && normalize(turn.readbackText).startsWith(old + ' ')) return true;
@@ -56,11 +60,7 @@ export class LiveNavigation {
   }
   tick() {
     this.timer = null;
-    if (this.delayed && Date.now() - this.lastView.at >= CAMERA_INTERVAL) {
-      const {out, turn, text, final} = this.delayed;
-      this.delayed = null;
-      if (!this.superseded(turn, text)) this.show(out, turn, text, final);
-    }
+    this.flushView();
     const ordered = [...new Set([...this.turns.values(), ...this.pending.values()])]
       .sort((a, b) => Number(b.role === 'visitor') - Number(a.role === 'visitor') || b.id - a.id);
     for (const turn of ordered) {
@@ -91,13 +91,18 @@ export class LiveNavigation {
     if (!probe) this.full = job;
     const final = turn.final;
     try {
-      const out = await this.send({ ...this.context(), latest: {role: turn.role, text}, history: this.history(turn),
+      const displayed = this.lastView;
+      const viewContext = displayed && {source:displayed.role, topic:displayed.turn?.text.trim().slice(-260) || displayed.topic,
+        age_ms:Math.max(0,Date.now() - displayed.at), same_utterance:displayed.id === turn.id};
+      const out = await this.send({ ...this.context(), ...(viewContext ? {view_context:viewContext} : {}),
+        latest: {role: turn.role, text}, history: this.history(turn),
         streaming: true, probe, final, utterance_complete: final }, job.controller.signal);
       if (!this.jobs.has(job)) return;
       this.onGate?.(turn.id, turn.role, out);
+      if (out.router === 'jev' && text === turn.text.trim()) turn.lastVote = {text, approved:out.approved};
       if (out.router === 'jev' && out.approved && turn.role === 'visitor' && this.turns.get('visitor') === turn)
         this.approvedVisitorId = Math.max(this.approvedVisitorId, turn.id);
-      if (this.superseded(turn, text)) return;
+      if (this.superseded(turn, text, !probe && out.spans?.length && out.change_view >= .72)) return;
       if (out.retry && text === turn.text.trim() && (turn.retries || 0) < 2) {
         turn.retries = (turn.retries || 0) + 1;
         turn.retryAt = Date.now() + POLL * 2 ** turn.retries;
@@ -111,6 +116,13 @@ export class LiveNavigation {
         return;
       }
       if (!out.approved) return;
+      if (out.hold_view) {
+        if (text === turn.text.trim()) {
+          turn.approvedText = null;
+          if (this.delayed?.turn === turn) this.delayed = null;
+        }
+        return;
+      }
       if (out.localizer === 'viewer_readback') {
         turn.readbackText = turn.modeled = text;
         turn.approvedText = null;
@@ -132,10 +144,12 @@ export class LiveNavigation {
       }
       if (out.localizer || out.action || out.spans?.length) turn.modeled = text;
       if (turn.approvedText && !changed(turn.modeled, turn.approvedText)) turn.approvedText = null;
-      if (out.spans?.length && this.lastView && Date.now() - this.lastView.at < CAMERA_INTERVAL) {
-        if (this.delayed?.turn.role !== 'visitor' || turn.role === 'visitor')
-          this.delayed = {out, turn, text, final};
-      } else this.show(out, turn, text, final);
+      if (out.spans?.length) {
+        if (displayed === this.lastView) this.proposeView(out, turn, text, final);
+      } else {
+        if (out.action === 'whole_protein') this.lastView = this.delayed = null;
+        this.result(out, {id:turn.id, role:turn.role, text, final, streaming:true});
+      }
     } catch (e) {
       if (this.jobs.has(job) && !probe && !job.controller.signal.aborted) this.fail(e, {id:turn.id, role:turn.role, text, final});
     } finally {
@@ -145,14 +159,70 @@ export class LiveNavigation {
       }
     }
   }
-  show(out, turn, text, final) {
-    if (out.spans?.length || out.action) {
-      const sameTurn = this.lastView?.id === turn.id;
-      if (sameTurn && similarSpans(this.lastView.spans, out.spans)) out = {...out, keep_camera:true};
-      this.lastView = {id:turn.id, at:Date.now(), spans:out.spans};
-      this.delayed = null;
-      if (turn.role === 'visitor') this.visitorViewAt = Date.now();
+  proposeView(out, turn, text, final) {
+    const view = this.lastView, now = Date.now();
+    if (turn.role === 'guide' && now - turn.updated > PROPOSAL_LIFETIME) return;
+    if (!view) return this.applyView(out, turn, text, final, out.forward ?? .8);
+    const overlap = overlapRatio(view.spans, out.spans);
+    const recenter = overlap === 1 && turn.role === 'visitor' && view.id !== turn.id &&
+      /\b(?:recenter|refocus|zoom (?:back )?in|focus (?:on )?(?:that|this|it|again))\b/i.test(text);
+    const direct = directSelection(out) || recenter;
+    if (!direct && overlap === 1) {
+      if (this.delayed?.turn === turn) this.delayed = null;
+      return;
     }
+    const same = view.id === turn.id;
+    if (same && view.refined && !direct) return;
+    let strength = direct ? 1 : out.change_view ?? 0;
+    if (!direct && out.selection === 'best_available') strength *= .85;
+    const previous = this.delayed;
+    // Consistent full-set predictions can corroborate a change. A series of
+    // different sets cannot accumulate votes or be played back as a tour.
+    if (!direct && previous?.turn === turn && previous.text !== text && strength >= .6 &&
+        overlapRatio(previous.out.spans, out.spans) >= .8) strength = Math.min(1, strength + .04);
+    const floor = switchThreshold(turn.role, same, 120000, view.strength);
+    if (strength + .0001 < floor) {
+      if (previous?.turn === turn && text === turn.text.trim()) this.delayed = null;
+      return;
+    }
+    if (previous?.turn.role === 'visitor' && turn.role === 'guide') return;
+    this.delayed = {out, turn, text, final, strength, direct, overlap, at:now};
+    this.flushView();
+  }
+  flushView() {
+    const proposal = this.delayed, view = this.lastView;
+    if (!proposal || !view) return;
+    const {out, turn, text, final, strength, direct} = proposal;
+    const now = Date.now(), age = now - view.at, same = view.id === turn.id;
+    const guide = turn.role === 'guide';
+    if (now - proposal.at > PROPOSAL_LIFETIME || (guide && now - turn.updated > PROPOSAL_LIFETIME) ||
+        this.superseded(turn, text, true)) {
+      this.delayed = null;
+      return;
+    }
+    if (guide && this.visitor?.id > turn.id && this.visitor.lastVote?.text !== this.visitor.text.trim()) return;
+    if (changed(text, turn.text)) return;
+    const speaking = this.turns.get('guide');
+    const guideHasFloor = speaking && (!this.visitor || speaking.updated >= this.visitor.updated) &&
+      !statementEnded(speaking.text, speaking.final) && now - speaking.updated < 1900;
+    if (!direct && guideHasFloor) return;
+    // A complete multi-range prediction is displayed in one frame. While a
+    // presenter is speaking, the existing selection stays through the clause.
+    if (!direct && (guide || same)) {
+      const ended = statementEnded(turn.text, turn.final) || now - turn.updated >= 1900;
+      if (!ended) return;
+    }
+    const minimumAge = direct || (!guide && !same) ? CAMERA_INTERVAL : guide ? 4200 : 3000;
+    if (age < minimumAge || strength < switchThreshold(turn.role, same, age, view.strength)) return;
+    const near = proposal.overlap >= .8;
+    this.applyView(near && !direct ? {...out, keep_camera:true} : out, turn, text, final, strength);
+  }
+  applyView(out, turn, text, final, strength) {
+    const previous = this.lastView;
+    this.delayed = null;
+    this.lastView = {id:turn.id, role:turn.role, turn, topic:text, spans:out.spans,
+      at:Date.now(), strength, refined:previous?.id === turn.id};
+    if (turn.role === 'visitor') this.visitorViewAt = Date.now();
     this.result(out, {id:turn.id, role:turn.role, text, final, streaming:true});
   }
 }

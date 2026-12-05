@@ -34,12 +34,15 @@ export function speakLog(role, text, id) {
   current.lines = current.lines.slice(-65);
   save();
 }
-export function siteLog(feature, result = {}) {
+export function siteLog(feature, result = {}, turn) {
   if (!current) return;
   const range = feature.spans
     .map((s) => (s.start === s.end ? s.start : s.start + '–' + s.end))
     .join(', ');
   current.lines.push({ role: 'Viewer', text: feature.label, site: range,
+    at_ms:Math.max(0,Date.now() - Date.parse(current.time)), trigger:turn?.id, speaker:turn?.role,
+    framing:result.keep_camera ? 'preserved' : 'focused',
+    ...(Number.isFinite(result.change_view) ? {change_view:result.change_view} : {}),
     ...(result.localizer === 'tuned-flash' ? { model: 'Clairic Flash', version: result.model_version, selection: result.selection } : {}) });
   save();
 }
@@ -49,6 +52,7 @@ export function gateLog(id, role, result) {
   const gate = line.gate ||= {checks:0, approvals:0, predictions:0};
   gate.checks++;
   if (result.approved) gate.approvals++;
+  if (result.hold_view) gate.held = (gate.held || 0) + 1;
   if (result.localizer === 'tuned-flash') gate.predictions++;
   save();
 }

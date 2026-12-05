@@ -11,7 +11,7 @@ function mockModel(t, model = () => { throw Error('Unexpected model request'); }
     const {state, questions} = JSON.parse(init.body);
     assert.ok(questions.forward);
     const score = /^(?:Hello|What time is it|Beta strands lie|Would you rather)/i.test(state.latest.text) ? .03 : .9;
-    return Response.json({ answers: { forward: { noul: score } } });
+    return Response.json({ answers: { forward: { noul: score }, change_view: { noul: score } } });
   });
 }
 beforeEach(t => { mockModel(t); });
@@ -311,4 +311,27 @@ test('every live prediction requires affirmative Jev approval, including an obvi
     assert.deepEqual(result.spans,[]);
     assert.equal(result.approved,true);
   }
+});
+
+test('Jev receives the displayed topic and elapsed time, and can approve an explanation while holding its current location', async t => {
+  const seen = [];
+  let change = .04;
+  t.mock.method(globalThis,'fetch',async (url,init) => {
+    const body = JSON.parse(init.body); seen.push({url:String(url),body});
+    if (String(url) === jevURL) return Response.json({answers:{forward:{noul:.99},change_view:{noul:change}}});
+    return Response.json({protein_id:'P42212',coordinate_system:'uniprot_1_based_inclusive',spans:[{start:65,end:67}]});
+  });
+  const env={TYPESAFE_API_KEY:'test',TUNED_URL:'https://fixture.modal.run/',TUNED_SECRET:'test'};
+  const base={protein_id:'P42212',focus:'estimate-24–35',streaming:true,
+    view_context:{topic:'Where does the strand go?',source:'visitor',age_ms:1900,same_utterance:false}};
+  const hold=await liveObserve(env,normalizeMoment({...base,latest:{role:'guide',text:'This stretch makes part of the barrel wall.'}}));
+  assert.equal(hold.approved,true); assert.equal(hold.hold_view,true);
+  assert.equal(hold.change_view,.04); assert.deepEqual(hold.spans,[]); assert.equal(seen.length,1);
+  assert.equal(seen[0].body.state.last_camera_move.age_ms,1900);
+  assert.equal(seen[0].body.state.last_camera_move.topic,base.view_context.topic);
+  assert.match(seen[0].body.state.showing,/24–35/);
+  assert.ok(seen[0].body.questions.change_view);
+  change=.98;
+  const move=await liveObserve(env,normalizeMoment({...base,latest:{role:'guide',text:'Now let’s look at the light emitter.'}}));
+  assert.equal(move.localizer,'tuned-flash'); assert.equal(seen.length,3);
 });

@@ -486,7 +486,7 @@ function fallbackDecision(moment, subject) {
 
 // Live decisions require a valid response from Jev. The annotation benchmark
 // below retains its standalone router for offline comparisons.
-export async function approveTranscript(env, {protein, latest, current, history, final}) {
+export async function approveTranscript(env, {protein, latest, current, history, final, viewContext}) {
   const unavailable = { router: 'jev-unavailable', approved: false, retry: true };
   if (!env.TYPESAFE_API_KEY) return unavailable;
   try {
@@ -495,16 +495,23 @@ export async function approveTranscript(env, {protein, latest, current, history,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.TYPESAFE_API_KEY },
       body: JSON.stringify({ model: 'jev-latest',
         state: { molecule: protein.commonName + '. ' + protein.shortDescription,
-          showing: current ? current.label + ' (' + formatRanges(current.spans) + ')' : 'whole molecule', recent: history.slice(-3), latest, end_of_utterance: final },
+          showing: current ? current.label + ' (' + formatRanges(current.spans) + ')' : 'whole molecule',
+          ...(viewContext ? {last_camera_move:viewContext} : {}), recent: history.slice(-3), latest, end_of_utterance: final },
         questions: { forward: { type: 'noul', instructions:
-          'Should Clairic try to show a region of this protein to illustrate the newest words? Favor yes whenever a visual might help. Approve a visitor asking why or how, wondering aloud, describing the shape, asking to continue, referring to something just mentioned, or requesting viewer controls. Approve a guide actively describing a visible feature or introducing the next part of a tour. Use recent speech to interpret pronouns. An unfinished sentence can already identify its subject. The speaker needs no site name, residue number, or navigation verb. Score low for greetings, filler alone, a list of optional future stops, unrelated conversation, words with no subject yet, or a guide merely reading back the already displayed numbers.' } } }),
+          'Should Clairic try to show a region of this protein to illustrate the newest words? Favor yes whenever a visual might help. Approve a visitor asking why or how, wondering aloud, describing the shape, asking to continue, referring to something just mentioned, or requesting viewer controls. Approve a guide actively describing a visible feature or introducing the next part of a tour. Use recent speech to interpret pronouns. An unfinished sentence can already identify its subject. The speaker needs no site name, residue number, or navigation verb. Score low for greetings, filler alone, a list of optional future stops, unrelated conversation, words with no subject yet, or a guide merely reading back the already displayed numbers.' },
+          ...(current ? { change_view: { type: 'noul', instructions:
+            'How confident are you the speaker wants a DIFFERENT visual subject than the current highlight? Compare the newest words to the topic that last moved the camera and the recent discussion. Near 1 for a genuinely new visitor question about another feature, an explicit correction or next stop, or a guide deliberately introducing a distinct new part of the fold. A novice can describe the new target without knowing a name. Near 0 for an explanation of the present subject, definitions, caveats, cross-references, reading positions, or describing what the viewer already shows. “Now we are looking at …” reports the display. Distinguish that from a deliberate move to teach something else. A sentence mentioning another residue or structure in passing does not change the subject. Judge the change of subject independently of how long it has been on screen.' } } : {}) } }),
     });
     if (!response.ok) return unavailable;
     const body = await response.json();
     const answer = body.answers?.forward;
     if (body.truncated || answer?.valid === false || answer?.complete === false ||
         !Number.isFinite(answer?.noul) || answer.noul < 0 || answer.noul > 1) return unavailable;
-    return { router: 'jev', approved: answer.noul >= .30, forward: answer.noul };
+    const change = body.answers?.change_view;
+    const score = change?.valid !== false && change?.complete !== false &&
+      Number.isFinite(change?.noul) && change.noul >= 0 && change.noul <= 1 ? change.noul : null;
+    return { router: 'jev', approved: answer.noul >= .30, forward: answer.noul,
+      ...(current ? {change_view:score} : {}) };
   } catch {
     return unavailable;
   }

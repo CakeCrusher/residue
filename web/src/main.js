@@ -42,6 +42,7 @@ try {
 const visits = new Map();
 let speakingTimer;
 let selectedEvidence = null;
+let lastFocusContext = null;
 let locating = null;
 let lastFocusTurn = null;
 let manualViewTimer;
@@ -241,8 +242,8 @@ const observer = new TranscriptObserver({
       const spoken = turn.final || turn.streaming;
       const refocus = data.localizer === 'tuned-flash' && turn.role === 'visitor' && spoken && lastFocusTurn !== turn.id;
       if (feature.id !== focused?.id || refocus) {
-        focusOn(feature, data.keep_camera);
-        siteLog(feature, data);
+        focusOn(feature, data.keep_camera, turn, data.change_view ?? data.forward);
+        siteLog(feature, data, turn);
         currentVoice?.show(feature, turn.role, visits.get(protein.id), data.guide_note, turn.text, {
           keepCamera: Boolean(data.keep_camera), observed: Number($('molecule').dataset.focusCount),
         });
@@ -360,10 +361,11 @@ function chooseProtein(p) {
       }
     });
 }
-function focusOn(f, keepCamera = false) {
+function focusOn(f, keepCamera = false, turn, strength) {
   selectedEvidence = null;
   delete studio.dataset.research;
   focused = f;
+  lastFocusContext = {topic:turn?.text || f.label, role:turn?.role || 'viewer', strength:strength ?? .85, at:Date.now()};
   const visited = visits.get(protein.id) || [];
   visits.set(protein.id, [...visited.filter((id) => id !== f.id), f.id].slice(-80));
   studio.classList.add('focused');
@@ -512,6 +514,7 @@ function updateAction() {
 }
 function stopVoice() {
   ++micEpoch;
+  observer.clear();
   clearTimeout(manualViewTimer);
   locating = null;
   clearTimeout(speakingTimer);
@@ -523,6 +526,7 @@ function stopVoice() {
 }
 function startVoice() {
   observer.clear();
+  observer.restoreView(focused, lastFocusContext || undefined);
   startLog(protein);
   const epoch = ++micEpoch;
   const active = () => epoch === micEpoch;

@@ -1,0 +1,340 @@
+{
+  "workerVersion": "db2fea33-64f0-40e7-ae83-be9af54fcb48",
+  "method": "Live production Jev and Clairic Flash through the released transcript observer. Replayed the visitor question and following guide lines from one GFP session. Each guide statement was sent in up to two parts with reconstructed timing. The last two utterances are additional positive controls.",
+  "loggedHighlightsBefore": 16,
+  "replayedHighlights": 1,
+  "display": [
+    {
+      "phase": "recorded",
+      "at": 992,
+      "role": "visitor",
+      "spans": [
+        {
+          "start": 23,
+          "end": 23
+        },
+        {
+          "start": 26,
+          "end": 28
+        },
+        {
+          "start": 65,
+          "end": 65
+        }
+      ],
+      "change_view": null,
+      "model": "flash-readout-v1-e09",
+      "framing": "focused"
+    },
+    {
+      "phase": "presenter-pivot",
+      "at": 15694,
+      "role": "guide",
+      "spans": [
+        {
+          "start": 28,
+          "end": 28
+        },
+        {
+          "start": 65,
+          "end": 66
+        },
+        {
+          "start": 231,
+          "end": 231
+        }
+      ],
+      "change_view": 0.96,
+      "model": "flash-readout-v1-e09",
+      "framing": "focused"
+    },
+    {
+      "phase": "new-visitor-question",
+      "at": 20160,
+      "role": "visitor",
+      "spans": [
+        {
+          "start": 190,
+          "end": 190
+        }
+      ],
+      "change_view": 0.87,
+      "model": "flash-readout-v1-e09",
+      "framing": "focused"
+    }
+  ],
+  "requests": [
+    {
+      "phase": "recorded",
+      "at": 402,
+      "role": "visitor",
+      "complete": true,
+      "probe": false,
+      "focused": false,
+      "router": "jev",
+      "approved": true,
+      "change_view": null,
+      "held": false,
+      "model": "flash-readout-v1-e09",
+      "spans": [
+        {
+          "start": 23,
+          "end": 23
+        },
+        {
+          "start": 26,
+          "end": 28
+        },
+        {
+          "start": 65,
+          "end": 65
+        }
+      ],
+      "returned": 992
+    },
+    {
+      "phase": "recorded",
+      "at": 1221,
+      "role": "guide",
+      "complete": false,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.07,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 1465
+    },
+    {
+      "phase": "recorded",
+      "at": 2181,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.07,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 2300
+    },
+    {
+      "phase": "recorded",
+      "at": 3181,
+      "role": "guide",
+      "complete": false,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.05,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 3376
+    },
+    {
+      "phase": "recorded",
+      "at": 3584,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.05,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 3757
+    },
+    {
+      "phase": "recorded",
+      "at": 4934,
+      "role": "guide",
+      "complete": false,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.06,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 5080
+    },
+    {
+      "phase": "recorded",
+      "at": 5335,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.05,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 5488
+    },
+    {
+      "phase": "recorded",
+      "at": 6685,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.11,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 6825
+    },
+    {
+      "phase": "recorded",
+      "at": 7686,
+      "role": "guide",
+      "complete": false,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.25,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 7866
+    },
+    {
+      "phase": "recorded",
+      "at": 8089,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.16,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 8208
+    },
+    {
+      "phase": "recorded",
+      "at": 9440,
+      "role": "guide",
+      "complete": false,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.06,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 9598
+    },
+    {
+      "phase": "recorded",
+      "at": 9842,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.05,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 10034
+    },
+    {
+      "phase": "recorded",
+      "at": 11191,
+      "role": "guide",
+      "complete": false,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.06,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 11359
+    },
+    {
+      "phase": "recorded",
+      "at": 11594,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.05,
+      "held": true,
+      "model": null,
+      "spans": [],
+      "returned": 11761
+    },
+    {
+      "phase": "presenter-pivot",
+      "at": 15344,
+      "role": "guide",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.96,
+      "held": false,
+      "model": "flash-readout-v1-e09",
+      "spans": [
+        {
+          "start": 28,
+          "end": 28
+        },
+        {
+          "start": 65,
+          "end": 66
+        },
+        {
+          "start": 231,
+          "end": 231
+        }
+      ],
+      "returned": 15694
+    },
+    {
+      "phase": "new-visitor-question",
+      "at": 16150,
+      "role": "visitor",
+      "complete": true,
+      "probe": false,
+      "focused": true,
+      "router": "jev",
+      "approved": true,
+      "change_view": 0.87,
+      "held": false,
+      "model": "flash-readout-v1-e09",
+      "spans": [
+        {
+          "start": 190,
+          "end": 190
+        }
+      ],
+      "returned": 16465
+    }
+  ],
+  "errors": []
+}
